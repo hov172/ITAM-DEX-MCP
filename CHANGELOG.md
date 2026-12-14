@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Docs: new "What ITAM/DEX is called" section in `docs/itamdex.md` (formerly Sassafras KeyServer, KeyAccess and K2; TeamDynamix acquired Sassafras on 23 April 2025), with matching package keywords and a README link.
+- Docs: new "What you need from ITAM/DEX before setup" checklist in `docs/itamdex.md` (API address, a read-only login, network reach, optional token).
+- Docs: `docs/fly-deploy.md` has a "Before you start" section, `ITAMDEX_BASE_URL` in the manual and one-command steps, and a Docker build step before the run command.
+- Fix: `scripts/fly-setup.sh` and `scripts/fly-setup.ps1` now require `ITAMDEX_BASE_URL` (they prompt for it, or exit with a clear message) instead of silently using the placeholder address, and always store it as a Fly secret.
+- Docs: the examples in `examples/` and `.env.example` now include `ITAMDEX_BASE_URL`.
 - Docs: the quick start, client examples and prerequisites now say that `ITAMDEX_BASE_URL` must be set to your own instance, and organization-specific wording was removed.
 
 ## [0.3.0] - 2026-12-14
