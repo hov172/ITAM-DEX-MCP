@@ -174,6 +174,22 @@ MCP_SERVER_URL=http://127.0.0.1:8080 node scripts/admin-ui.mjs
 
 Enter the terminal PIN in the browser. Under **ITAM/DEX login**, enter the read-only login and click **Save login**. After the save succeeds, run `docker restart itam-http` in a second terminal to apply it. Under **People**, create a personal token for your MCP client. Connect the client to `http://127.0.0.1:8080/mcp` with that token, then run the permission check above. The admin page and the MCP client use different tokens.
 
+**What you will see** (a demo server with the made-up people alice, bob, carol and dave; yours will list your own people):
+
+![The admin page asks for the 6-digit PIN printed in the terminal](docs/images/admin-01-pin.png)
+
+After the PIN, the page shows who can reach the server. Creating a person shows their token once, with ready-made connect commands:
+
+![People and Connect details on the admin page](docs/images/admin-03-people-connect.png)
+
+The ITAM/DEX login card saves the shared read-only login on the server (encrypted, write-only), and Server settings shows what the server is running:
+
+![The ITAM/DEX login card](docs/images/admin-04-itam-login.png)
+
+![Server settings, read only](docs/images/admin-05-server-settings.png)
+
+The whole page: [`docs/images/admin-02-overview.png`](docs/images/admin-02-overview.png).
+
 **Existing HTTP server.** Skip the container creation. Export the server's existing `MCP_ADMIN_TOKEN` in your terminal as above, then run **one** launcher command from the checkout:
 
 - Local Docker: `MCP_SERVER_URL=http://127.0.0.1:8080 node scripts/admin-ui.mjs`

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Docs: screenshots of the admin page (PIN, people and connect details, ITAM/DEX login, server settings) in `docs/images/`, made from a demo server with made-up people.
+- Fix: `scripts/admin-ui/app.js` had a duplicated block (274 lines) and stray lines from a bad paste, so the script did not parse and the admin page stayed on "Connecting". Removed them and added `test/adminUiSyntax.test.mjs`, which fails if the page script does not parse.
 - Docs: new "What ITAM/DEX is called" section in `docs/itamdex.md` (formerly Sassafras KeyServer, KeyAccess and K2; TeamDynamix acquired Sassafras on 23 April 2025), with matching package keywords and a README link.
 - Docs: new "What you need from ITAM/DEX before setup" checklist in `docs/itamdex.md` (API address, a read-only login, network reach, optional token).
 - Docs: `docs/fly-deploy.md` has a "Before you start" section, `ITAMDEX_BASE_URL` in the manual and one-command steps, and a Docker build step before the run command.

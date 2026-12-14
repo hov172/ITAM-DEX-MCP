@@ -249,6 +249,10 @@ username and password, set `ITAMDEX_TOKEN` and leave the other two out. A token 
 The admin page is a small page that runs on **your own computer**, never on Fly. It needs Node.js 22 or newer and a clone of this
 repository, but no `npm install` and no build.
 
+![The admin page, with a demo server](images/admin-02-overview.png)
+
+*Demo data: the people (alice, bob, carol, dave) are made up. See the [README](../README.md#start-the-admin-page) for more screenshots.*
+
 ```bash
 read -rs MCP_ADMIN_TOKEN && export MCP_ADMIN_TOKEN        # paste the admin token; it stays out of shell history
 FLY_APP=<your-app> node scripts/admin-ui.mjs               # add --no-open to just print the link
