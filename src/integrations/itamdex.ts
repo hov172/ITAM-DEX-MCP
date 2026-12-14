@@ -1,4 +1,4 @@
-// TeamDynamix ITAM/DEX (ex-Sassafras KeyServer) integration — REST v2, self-hosted.
+// TeamDynamix ITAM/DEX (formerly Sassafras KeyServer / KeyAccess / K2) integration — REST v2, self-hosted.
 // Every operation in the vendor spec becomes one itam_* tool (see itamdexRoutes.ts, generated
 // by scripts/gen-itamdex-routes.mjs), except POST /token, which would put a bearer token in
 // the model's context. Writes reuse the server's dry-run / confirm / audit gate via tiers.

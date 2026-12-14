@@ -12,7 +12,7 @@
 
 ITAM is an MCP (Model Context Protocol) server for **TeamDynamix ITAM/DEX**. Every ITAM/DEX operation is a tool, so Claude Desktop, Claude Code or any MCP client can look up computers, users, software, licenses, purchases and saved reports using natural language, and (when you allow it) change them.
 
-It is ITAM/DEX only: no MDM key is needed.
+It is ITAM/DEX only: no MDM key is needed. ITAM/DEX is the current name of the product many people still call **Sassafras KeyServer**, **KeyAccess** or **K2** (see [What ITAM/DEX is called](docs/itamdex.md#what-itamdex-is-called-names-you-may-know-it-by)).
 
 | | |
 |---|---|

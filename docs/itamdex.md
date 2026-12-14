@@ -1,8 +1,27 @@
 # TeamDynamix ITAM/DEX
 
-This server talks to the ITAM/DEX REST API v2 (formerly Sassafras KeyServer), self-hosted at
-`https://itam.example.edu/api/v2`. It is a different API from the TeamDynamix platform (`/TDWebApi`, tickets and assets);
+This server talks to the ITAM/DEX REST API v2, hosted by your own organization (for example
+`https://itam.example.edu/api/v2`). It is a different API from the TeamDynamix platform (`/TDWebApi`, tickets and assets);
 that one is not integrated.
+
+## What ITAM/DEX is called (names you may know it by)
+
+Many people still know this product by its older names. If your organization has run it for years, you probably call it one of these:
+
+| Name | What it refers to |
+|------|-------------------|
+| **Sassafras KeyServer** | The original product from Sassafras Software: the license-metering and software-inventory server. |
+| **KeyAccess** | The Sassafras client side (the agent and tools used to reach the KeyServer). |
+| **K2** | The name many admins use for the Sassafras product line (KeyServer and its clients) as a whole. |
+| **TeamDynamix ITAM/DEX** | The current name. [TeamDynamix acquired Sassafras on 23 April 2025](https://www.teamdynamix.com/media/teamdynamix-acquires-sassafras-software-asset-management/) and continues the product as ITAM/DEX. |
+
+They are the same system. If your docs, wiki or login page say KeyServer, KeyAccess or K2, this server is for that instance. The REST API
+v2 this project uses (`/api/v2`) is the API of that server, not the TeamDynamix platform API (`/TDWebApi`).
+
+> Product names were checked against public sources up to the acquisition announcement. Exact boundaries between "K2", "KeyServer" and
+> "KeyAccess" varied over the years and by customer. If your instance uses them differently, the API address is what matters.
+
+Search terms that lead here: Sassafras, KeyServer, KeyAccess, K2, ITAM/DEX, TeamDynamix ITAM, DEX.
 
 ## Setup
 
