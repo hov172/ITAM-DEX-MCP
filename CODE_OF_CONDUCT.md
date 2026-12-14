@@ -8,7 +8,8 @@ By participating — filing issues, opening PRs, or engaging in discussions — 
 
 Concerns about behavior in this project's spaces can be reported privately to:
 
-- Open a private [GitHub Security Advisory](https://github.com/hov172/itam-mcp/security/advisories/new) on this repository.
+- **GitHub:** DM [@hov172](https://github.com/hov172)
+- **MacAdmins Slack:** DM [@hov172](https://macadmins.slack.com)
 
 All reports are reviewed and handled confidentially. Maintainers are obligated to respect the privacy and security of the reporter.
 
