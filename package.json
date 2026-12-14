@@ -1,0 +1,47 @@
+{
+  "name": "itam-mcp",
+  "version": "0.3.0",
+  "description": "MCP server for TeamDynamix ITAM/DEX: every ITAM operation as a tool, writes gated by dry run, confirm token and audit log.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "itam-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js",
+    "clean": "rm -rf dist",
+    "test": "npm run build && node --test test/*.mjs test/safety/*.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist",
+    "docs",
+    "scripts",
+    "examples",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "!scripts/__pycache__"
+  ],
+  "keywords": [
+    "mcp",
+    "itam",
+    "teamdynamix",
+    "dex",
+    "claude",
+    "anthropic"
+  ]
+}

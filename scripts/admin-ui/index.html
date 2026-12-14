@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <title>ITAM MCP · Admin</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+          <path d="M12 2.5 4 5.8v5.6c0 4.7 3.2 8.9 8 10.1 4.8-1.2 8-5.4 8-10.1V5.8L12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="m8.6 12.2 2.4 2.4 4.4-4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <h1>ITAM MCP</h1>
+          <p class="brand-sub">Remote access console</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="app-name" class="chip chip-mono" title="Fly app"></span>
+        <span id="status-pill" class="pill pill-idle"><span class="dot"></span><span id="status-text">Connecting</span></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="intro">
+      <h2>Access control</h2>
+      <p id="lede">Manage who can reach your MCP server and which tools they can use. Changes apply to your Fly app and restart it, which ends live sessions.</p>
+    </div>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="people-h">
+        <div class="card-head">
+          <h3 id="people-h">People</h3>
+          <span id="user-count" class="badge">0</span>
+        </div>
+        <form id="add-form" class="inline-form" autocomplete="off">
+          <label class="sr-only" for="new-name">New person</label>
+          <input id="new-name" name="name" maxlength="32" pattern="[A-Za-z0-9_\-]{1,32}" placeholder="Name, e.g. alice" required>
+          <button type="submit" class="btn btn-primary">Create token</button>
+        </form>
+        <p class="hint">Letters, digits, <code>-</code> and <code>_</code>, up to 32 characters.</p>
+        <ul id="users" class="people"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="reveal-h">
+        <div class="card-head">
+          <h3 id="reveal-h">Connect details</h3>
+        </div>
+        <div id="reveal-empty" class="empty">
+          <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M15 7a4 4 0 1 1-3.9 4.9L4 19v2h3v-2h2v-2h2l1.3-1.3A4 4 0 0 1 15 7Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <p id="reveal-hint">Create a token or choose <strong>Show</strong> on a person to see how they connect.</p>
+        </div>
+        <div id="reveal" hidden>
+          <p class="hint">Send this through a password manager, never chat or email.</p>
+          <dl class="kv">
+            <dt>Server URL</dt><dd id="r-url" class="mono"></dd>
+            <dt>Bearer token</dt><dd id="r-token" class="mono secret"></dd>
+          </dl>
+          <div class="field">
+            <label for="r-client">Set up in</label>
+            <select id="r-client">
+              <option value="claude-code">Claude Code (terminal)</option>
+              <option value="claude-desktop">Claude Desktop (custom connector)</option>
+              <option value="claude-desktop-bridge">Claude Desktop (older versions, mcp-remote)</option>
+              <option value="codex">Codex (CLI, IDE, desktop app)</option>
+              <option value="other">Other client</option>
+            </select>
+          </div>
+          <pre id="r-snippet" class="mono snippet" tabindex="0"></pre>
+          <div class="actions">
+            <button id="copy-url" type="button" class="btn">Copy URL</button>
+            <button id="copy-token" type="button" class="btn">Copy token</button>
+            <button id="copy-snippet" type="button" class="btn">Copy all (to send to someone)</button>
+            <button id="hide-reveal" type="button" class="btn btn-ghost">Hide</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" id="backup-card" aria-labelledby="backup-h" hidden>
+      <div class="card-head">
+        <h3 id="backup-h">Export and import people</h3>
+      </div>
+      <p class="hint">Export saves a signed copy of the people list: names and token fingerprints, never the tokens themselves. Import adds people from a copy made by a server with the same admin token. Anyone already on the server is left alone, and a file that was edited is refused. Keep exports private, like a password file. An old export brings back anyone revoked since, so import only a recent one.</p>
+      <div class="actions">
+        <button id="export-accounts" type="button" class="btn">Export people…</button>
+        <button id="import-accounts" type="button" class="btn">Import people…</button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden />
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="file-h">
+      <div class="card-head">
+        <h3 id="file-h">People list file</h3>
+      </div>
+      <p class="hint">Where this computer keeps the list of people and their tokens. Pick a private folder: not inside a git repository and not one that syncs to the cloud (iCloud, Dropbox, OneDrive). If a list already exists at the path it is used as it is; otherwise the current list is copied there. The old file is left in place.</p>
+      <form id="users-file-form" autocomplete="off">
+        <div class="field">
+          <label for="users-file-input">Full path</label>
+          <input id="users-file-input" type="text" spellcheck="false" placeholder="/Users/you/private/fly-users.txt" />
+        </div>
+        <div class="actions">
+          <button id="users-file-load" type="button" class="btn" hidden>Load existing file…</button>
+          <button id="users-file-browse" type="button" class="btn" hidden>Choose folder…</button>
+          <button id="users-file-use" type="submit" class="btn btn-primary">Use this path</button>
+        </div>
+      </form>
+      <p id="users-file" class="hint mono"></p>
+    </section>
+
+    <section class="card" aria-labelledby="tools-h">
+      <div class="card-head">
+        <h3 id="tools-h">Tool access</h3>
+        <span id="tools-source" class="chip"></span>
+      </div>
+      <p class="hint">One tool name or pattern per line; <code>*</code> matches anything, for example <code>get_*</code>. An empty allow list exposes every tool except the ones denied.</p>
+      <form id="tools-form" autocomplete="off">
+        <div class="two-col">
+          <div class="field">
+            <label for="allow-list">Allow <span class="muted">only these</span> <span id="allow-count" class="badge">0</span></label>
+            <textarea id="allow-list" rows="8" spellcheck="false" placeholder="get_*&#10;list_*"></textarea>
+          </div>
+          <div class="field">
+            <label for="deny-list">Deny <span class="muted">never these</span> <span id="deny-count" class="badge">0</span></label>
+            <textarea id="deny-list" rows="8" spellcheck="false"></textarea>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Save and apply</button>
+          <button id="reset-tools" type="button" class="btn btn-danger-ghost">Reset to fly.toml defaults</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="limits-h">
+      <div class="card-head">
+        <h3 id="limits-h">Request limits</h3>
+        <span id="limits-source" class="chip"></span>
+      </div>
+      <p class="hint">Protects the app from floods and token guessing. A person over the limit gets a "too many requests" answer and can retry a minute later. <strong>0 turns a limit off.</strong></p>
+      <form id="limits-form" autocomplete="off">
+        <div class="two-col">
+          <div class="field">
+            <label for="limit-rate">Requests per minute <span class="muted">per person</span></label>
+            <input id="limit-rate" type="number" min="0" max="10000" step="1" inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label for="limit-authfail">Failed sign-ins per minute <span class="muted">per address</span></label>
+            <input id="limit-authfail" type="number" min="0" max="10000" step="1" inputmode="numeric" />
+          </div>
+        </div>
+        <p id="limits-concurrency" class="hint"></p>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Save and apply</button>
+          <button id="reset-limits" type="button" class="btn btn-danger-ghost">Reset to defaults</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="hide-h">
+      <div class="card-head">
+        <h3 id="hide-h">Hide usernames from Claude</h3>
+        <span id="hide-status" class="chip"></span>
+      </div>
+      <p class="hint">When on, the server replaces people's names with codes like <span class="mono">user-7f3a09bc</span> before Claude sees anything. Reports on the server keep the real names. Turning it on or changing the key restarts the app.</p>
+      <div class="actions">
+        <button id="hide-toggle" type="button" class="btn btn-primary"></button>
+        <button id="hide-new-key" type="button" class="btn btn-danger-ghost">Make a new key</button>
+      </div>
+      <div id="hide-key-reveal" hidden>
+        <p class="hint"><strong>Copy this key now.</strong> It is shown once and cannot be read again. Keep it in a password manager; you need it to match a code back to a person.</p>
+        <dl class="kv"><dt>Key</dt><dd id="hide-key-value" class="mono secret"></dd></dl>
+        <div class="actions"><button id="hide-key-copy" type="button" class="btn">Copy key</button></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="storage-h">
+      <div class="card-head">
+        <h3 id="storage-h">Report storage</h3>
+        <span id="storage-chip" class="chip"></span>
+      </div>
+      <p class="hint">Reports the app builds are kept on a Fly volume. Check how full it is, open or download a folder's files, delete folders you no longer need, or make the volume bigger. Checking wakes the app's machine if it is asleep.</p>
+      <div class="actions">
+        <button id="storage-check" type="button" class="btn btn-primary">Check storage</button>
+      </div>
+      <div id="storage-bar" class="bar" role="progressbar" aria-label="Volume used" aria-valuemin="0" aria-valuemax="100" hidden><span id="storage-bar-fill"></span></div>
+      <p id="storage-usage" class="hint"></p>
+      <ul id="storage-folders" class="people"></ul>
+      <form id="storage-grow-form" autocomplete="off" hidden>
+        <div class="field">
+          <label for="storage-grow-gb">Make the volume bigger <span class="muted">GB, a volume can grow but never shrink</span></label>
+          <input id="storage-grow-gb" type="number" min="2" max="10" step="1" inputmode="numeric" />
+        </div>
+        <div class="actions"><button type="submit" class="btn">Grow volume</button></div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="retention-h">
+      <div class="card-head">
+        <h3 id="retention-h">Automatic deletion</h3>
+        <span id="retention-source" class="chip"></span>
+      </div>
+      <p class="hint">The app can delete old report folders by itself, whenever it wakes and before each new report. It always keeps the newest few of each kind, so a comparison between runs still has something to compare. <strong>0 days turns it off.</strong></p>
+      <form id="retention-form" autocomplete="off">
+        <div class="two-col">
+          <div class="field">
+            <label for="retention-age">Delete folders older than <span class="muted">days</span></label>
+            <input id="retention-age" type="number" min="0" max="3650" step="1" inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label for="retention-keep">Always keep the newest <span class="muted">of each kind</span></label>
+            <input id="retention-keep" type="number" min="1" max="100" step="1" inputmode="numeric" />
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Save and apply</button>
+          <button id="retention-reset" type="button" class="btn btn-danger-ghost">Turn off</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="itam-h">
+      <div class="card-head">
+        <h3 id="itam-h">ITAM/DEX login</h3>
+        <span id="itam-status" class="chip">Checking…</span>
+      </div>
+      <p id="itam-note" class="hint" aria-live="polite"></p>
+      <p id="itam-hint" class="hint">The login your server uses to reach ITAM/DEX, shared by everyone with a token. It is checked with ITAM first, sent straight to Fly, and never saved or shown here. Use a <strong>read-only</strong> account, not an admin. A token expires; a username and password does not.</p>
+      <form id="itam-form" class="inline-form key-form" autocomplete="off">
+        <label class="sr-only" for="itam-user">ITAM/DEX username</label>
+        <input id="itam-user" name="username" type="text" autocomplete="off" spellcheck="false" maxlength="256" placeholder="Username">
+        <label class="sr-only" for="itam-pass">ITAM/DEX password</label>
+        <input id="itam-pass" name="password" type="password" autocomplete="new-password" spellcheck="false" maxlength="4096" placeholder="Password">
+        <button type="submit" class="btn btn-primary">Save login</button>
+      </form>
+      <form id="itam-token-form" class="inline-form key-form" autocomplete="off">
+        <label class="sr-only" for="itam-token">ITAM/DEX access token</label>
+        <input id="itam-token" name="token" type="password" autocomplete="new-password" spellcheck="false" maxlength="4096" placeholder="Or paste an access token">
+        <button type="submit" class="btn">Save token</button>
+        <button id="itam-remove" type="button" class="btn btn-sm">Remove login</button>
+      </form>
+    </section>
+
+    <section class="card" id="server-card" aria-labelledby="server-h" hidden>
+      <div class="card-head">
+        <h3 id="server-h">Server settings</h3>
+        <button id="refresh-server" type="button" class="btn btn-sm">Refresh</button>
+      </div>
+      <p class="hint">What this server is running right now. Read only: change these in the server's environment and restart it.</p>
+      <div id="server-body" class="settings-grid"></div>
+    </section>
+
+    <section class="card" aria-labelledby="logs-h">
+      <div class="card-head">
+        <h3 id="logs-h">Recent logs</h3>
+        <button id="refresh-logs" type="button" class="btn btn-sm">Refresh</button>
+      </div>
+      <div id="logs" class="terminal" role="log" aria-live="polite" tabindex="0"></div>
+    </section>
+
+    <footer class="foot">Local console. It runs only on this computer. Your ITAM/DEX login can be replaced here but is never stored or shown.</footer>
+  </main>
+
+  <div id="banner" class="banner" role="alert" hidden></div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="pin-dialog" class="dialog" aria-labelledby="pin-title">
+    <form id="pin-form" autocomplete="off">
+      <h3 id="pin-title">Enter the PIN</h3>
+      <p id="pin-text">Type the 6-digit PIN printed in the terminal.</p>
+      <div class="field">
+        <input id="pin-input" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required aria-label="PIN" />
+      </div>
+      <div class="actions end">
+        <button type="submit" class="btn btn-primary">Open</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm" class="dialog" aria-labelledby="confirm-title">
+    <h3 id="confirm-title">Are you sure?</h3>
+    <p id="confirm-text"></p>
+    <div class="actions end">
+      <button id="confirm-cancel" type="button" class="btn">Cancel</button>
+      <button id="confirm-ok" type="button" class="btn btn-danger">Confirm</button>
+    </div>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>

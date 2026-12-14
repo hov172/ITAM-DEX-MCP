@@ -1,0 +1,78 @@
+# Changelog
+
+## [Unreleased]
+
+## [0.3.0] - 2026-12-14
+
+- **Hide usernames from the AI.** `MCP_HIDE_USERNAMES=1` filters every tool result before it leaves the server: user fields (`UserName`, `FullName`, `PrimaryEmail`, `user`, `owner` and similar) become stable codes such as `user-7f3a09bc` (a keyed hash; set `MCP_HIDE_USERNAMES_KEY` so codes survive restarts), and any name the server has seen is replaced everywhere else in the text. Codes in later arguments are turned back into the real name, so lookups and writes still work. Report files on disk keep the real names. See `docs/hide-usernames.md`.
+- **Admin page:** a **Hide usernames from Claude** card turns it on or off and makes the key (a Fly secret, shown once, never readable again). It is hidden when the page is connected by server address.
+- **Reveal script:** `scripts/reveal-usernames.mjs` turns codes back into names on the operator's computer. It prints only counts, takes names from `user-connections.csv` files under `reports/` plus an optional `--names` list, and writes an owner-only file that is never overwritten.
+- **Docker:** the image now includes `scripts/reveal-usernames.mjs` (the `.dockerignore` lets that one script through), so `docker run --rm -e MCP_HIDE_USERNAMES_KEY -v "$PWD/reports:/app/reports" -v "$PWD:/work" itam-mcp node scripts/reveal-usernames.mjs --in /work/notes.txt` works without a Node install. The setup and admin scripts stay out of the image. A new test pins that.
+
+## [0.2.3] - 2026-12-13
+
+- The report catalog is fetched with one request (that list takes no paging), and a list call whose answer is not a list is now an error instead of an empty, complete list.
+- A `Retry-After` longer than 30 seconds is returned at once instead of being cut short and retried early.
+- The ITAM/DEX login check retries a 419 (ITAM throttles under load, even for valid logins). If it persists, the message says the login was rejected or throttled. The check accepts only a report list.
+- The Fly setup scripts check that the login check answered a complete list before creating anything, and tell a 419 apart from a 401.
+
+## [0.2.2] - 2026-12-13
+
+- The admin page no longer lists or deletes the write audit folder (`audit_log`, or the folder named by `MCP_WRITE_AUDIT_DIR` in `fly.toml`).
+- A new ITAM/DEX login is checked at the address the deployed Fly app uses. If that address is a Fly secret, the page asks to be started with `ITAMDEX_BASE_URL` instead of sending the login elsewhere.
+- The Fly login check accepts only a report list, so an unrelated JSON answer can no longer replace working secrets.
+- A custom `MCP_ACCOUNTS_FILE` name is kept out of report listings, downloads and archives, like the default name.
+- The storage listing no longer reports a machine with no report folders as unreachable.
+
+## [0.2.1] - 2026-12-13
+
+- Fly setup now passes a custom `ITAMDEX_BASE_URL` to the deployed server on Bash and PowerShell.
+- Custom token registries must live outside reports. Report archives exclude private files and audit folders at every depth.
+
+## [0.2.0] - 2026-12-13
+
+Server-side accounts, the admin page, one-command Fly setup, saved credentials and signed download links.
+
+### Added
+
+- **Server-side accounts.** The server keeps its people list on the volume as token hashes (`reports/.accounts.json`), managed with `MCP_ADMIN_TOKEN` through `/admin/accounts` (list, add, reset, revoke, export and import with a signed file). `MCP_HTTP_TOKENS` is copied in once, only with `MCP_ADOPT_TOKENS=1`.
+- **HTTP hardening.** 25 sessions in total and 8 per token, 30 idle minutes, a wrong-token throttle with a global budget, HSTS and `nosniff` headers, a 4 MiB body cap, hashed token comparison, and `/admin/settings` (a read-only view of the running settings).
+- **Saved credentials (opt-in).** `MCP_CREDENTIAL_STORE=1` lets the admin page, started with `MCP_SERVER_URL`, save the ITAM/DEX login encrypted on the server's volume (`reports/.credentials.enc`, AES-256-GCM, scrypt key from `MCP_ADMIN_TOKEN`). The login is checked against ITAM first (`GET /report/items`, no redirects, https or localhost only), applied at the next restart, and the store fails closed when it cannot be read. A server with no ITAM login still starts when the store is opted in and the admin token is set.
+- **Admin page.** `scripts/admin-ui.mjs` (local, `127.0.0.1` only, one-time link and PIN): people, tool allow and deny lists (`ITAM_TOOL_ALLOWLIST`, `ITAM_TOOL_DENYLIST`), request limits, report retention, storage and logs on Fly, a read-only server settings card, and the ITAM/DEX login card. It works against a Fly app (`FLY_APP`) or any server address (`MCP_SERVER_URL`).
+- **Fly and Docker setup.** `scripts/fly-setup.sh` and `.ps1` (one command: checks the ITAM login, creates the app, generates the tokens, sets the secrets over stdin, deploys and verifies), `scripts/fly-users.sh` and `.ps1`, a Docker entrypoint that makes the Fly volume writable, a health check, per-machine concurrency limits, and the write audit log on the volume.
+- **Signed download links** for `export_itam_report` and `generate_itam_audit_report` over HTTP (`/dl/`, 15 minutes by default), report retention (`MCP_REPORTS_MAX_AGE_DAYS`, `MCP_REPORTS_KEEP_LATEST`), a free-space guard and archive size cap.
+- **Documentation and project files.** `docs/` (tools, write safety, ITAM/DEX, Fly deployment, connecting, operations, architecture), `examples/`, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `.env.example`, `.nvmrc`, CI on Node 22, 24 and 26, issue and pull request templates, and dependabot.
+- **Tests** for the account store, credential store, HTTP transport, report files, admin page, Fly scripts and the documented tool counts.
+
+### Changed
+
+- Confirm tokens are bound to the person who asked for the plan, and the write audit log records the remote `caller`.
+- `POST` and `PATCH` to ITAM are no longer retried after a timeout, a network error or a 5xx (a retry could apply a change twice); a `429` is still retried for every method, and `Retry-After` is capped at 30 seconds.
+- List `size` is capped at 5000; the SQL read route is sent with its own content type; an empty body on a JSON `PUT` or `PATCH` answers `{"success":true}` instead of failing.
+- Confirm token lifetime (`ITAM_CONFIRM_TTL_SECONDS`) is capped at 600 seconds.
+- Markdown reports escape brackets so a name cannot become a live link; the drift date parser rejects a rolled-over date such as 31 February.
+- The report archive excludes the people list and saved credentials by exact path in any letter case, and the audit folder is hidden from the report tools.
+- `engines.node` is now `>=22` (it was `>=18`), matching CI and the Docker image.
+- The Docker base image is pinned by digest.
+
+### Fixed
+
+- Two ITAM exports written in the same second no longer share one folder, so a download link can never serve another report's contents.
+- A people file that cannot be read is no longer overwritten with the last good list: creating, resetting, revoking, adopting or importing people is refused until the file reads cleanly again.
+- The admin page's Fly-mode login check now refuses a plain-http ITAM address (except this computer or a container host), treats a 403 as a rejection, and requires a JSON answer that looks like ITAM's before it replaces any Fly secret.
+- Archives of a report folder now leave out a nested audit folder and private files at any depth.
+- The admin page answers 502 when the server cannot list its people, instead of showing an empty list.
+- `fly-users.sh remove` keeps the registry when rewriting it fails (only grep's "nothing left" counts as a valid empty result).
+
+## [0.1.0] - 2026-12-11
+
+First release. An MCP server for TeamDynamix ITAM/DEX only,.
+
+- 186 tools: every ITAM/DEX operation as an `itam_*` tool, plus `itam_query`, `itam_list_divisions`,
+  `itam_check_permissions`, the saved-report tools, `itam_software_audit`, `itam_license_compliance`,
+  `itam_assets_overview`, `itam_user_connections`, `export_itam_report` and `generate_itam_audit_report`.
+- Left out because they compare ITAM with an MDM: `get_itam_mdm_drift`, `generate_itam_drift_report`,
+  `itam_stale_cleanup_plan`. They are not included.
+- Writes (97 tools) are off until `ITAM_ALLOW_WRITES=true`, then use dry run, confirm token and audit log.
+  Remote callers stay read-only unless `MCP_HTTP_ALLOW_WRITES=true`.
+- Stdio and HTTP transports, per-person bearer tokens, rate limit, Docker and Fly files.

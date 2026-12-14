@@ -1,0 +1,22 @@
+{
+  "_comment": "Claude Desktop + Docker. Writes are OFF: the -e flag overrides ITAM_ALLOW_WRITES in .env. To enable writes, change false to true and restart Claude Desktop; dry_run previews are optional, and high/critical writes require a confirm token by default. The image tag below is the release this file was written for; change it to the one you built.",
+  "mcpServers": {
+    "itam": {
+      "command": "docker",
+      "args": [
+        "run",
+        "--rm",
+        "-i",
+        "--env-file",
+        "/absolute/path/to/itam-mcp/.env",
+        "-v",
+        "/absolute/path/to/itam-mcp/reports:/app/reports",
+        "-v",
+        "/absolute/path/to/itam-mcp/audit_log:/app/audit_log",
+        "-e",
+        "ITAM_ALLOW_WRITES=false",
+        "itam-mcp:0.3.0"
+      ]
+    }
+  }
+}

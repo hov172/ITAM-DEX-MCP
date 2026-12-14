@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "itam": {
+      "command": "node",
+      "args": ["/absolute/path/to/itam-mcp/dist/index.js"],
+      "env": {
+        "ITAMDEX_USERNAME": "your-username",
+        "ITAMDEX_PASSWORD": "your-password",
+        "ITAM_ALLOW_WRITES": "true",
+        "ITAM_CONFIRM_MODE": "on",
+        "ITAM_CONFIRM_TTL_SECONDS": "120",
+        "MCP_WRITE_AUDIT_DIR": "audit_log"
+      }
+    }
+  }
+}

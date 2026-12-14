@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.env
+.DS_Store
+*.js.map
+# Generated report output and write-audit logs hold live ITAM data: local only, never committed.
+reports/*
+!reports/.gitkeep
+audit_log/
+.claude/settings.local.json
+.mcp.json
+__pycache__/
+.DS_Store
+
+# Session scratch logs
+/.*.log
+/mcp.log
+/test-result.log
+audit_export/
+
+# The server's people list (token hashes) and saved credentials, if ever kept outside reports/
+.accounts.json*
+.credentials.enc*
+fly-*token.txt
+fly-users.txt

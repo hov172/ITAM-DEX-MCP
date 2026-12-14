@@ -1,0 +1,46 @@
+app = "your-itam-app"   # change to a globally unique name, or pass -a <app> to fly commands
+primary_region = "iad"
+
+[build]
+
+[env]
+  MCP_TRANSPORT = "http"
+  PORT = "8080"
+  # The write audit trail goes on the volume so it survives restarts and deploys (the default folder is not a volume).
+  MCP_WRITE_AUDIT_DIR = "/app/reports/audit_log"
+  # Writes are off until ITAM_ALLOW_WRITES = "true" is set here, and remote callers stay read-only until
+  # MCP_HTTP_ALLOW_WRITES = "true" as well. To hide a tool, set ITAM_TOOL_DENYLIST here (or on the admin
+  # page's tool lists card; lists apply to everyone).
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  # Bound concurrent requests per machine. Beyond the hard limit Fly queues, then may answer 503, so a
+  # flood cannot pile unbounded work onto one small machine. Not a rate limit: Fly documents none.
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 20
+    hard_limit = 25
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/healthz"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+
+# Report files, the people list and the write audit log live here so they survive restarts. One volume
+# attaches to one machine, so this app runs one machine. fly deploy creates the volume the first time.
+[[mounts]]
+  source = "reports_data"
+  destination = "/app/reports"
+  initial_size = "1gb"
+
+# Building a report with Word and PDF output needs more than 512 MB.
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"
