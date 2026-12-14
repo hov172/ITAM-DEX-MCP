@@ -7,11 +7,25 @@ Run the MCP server as a remote HTTP service so MCP clients can connect over the 
 > Anyone with a bearer token can read it. Keep the ITAM account read-only, use long random tokens, and share a token only with
 > people who may see that data.
 
+## Before you start
+
+This guide is for deploying **your own copy**; nothing in it points at anyone else's server. You need:
+
+- **A Fly.io account** (https://fly.io/app/sign-up, or `fly auth signup`) for the Fly paths. Fly may ask for a card before the
+  first deploy. Not needed for Docker on your own host.
+- **An ITAM/DEX login** for your own TeamDynamix instance: a read-only username and password, or an access token (see
+  [The ITAM/DEX login](#the-itamdex-login)).
+- **Your ITAM/DEX API address**, set as `ITAMDEX_BASE_URL` (for example `https://itam.example.edu/api/v2`). It is **required**: the
+  server's built-in value is only a placeholder, so without your own address every ITAM request fails.
+- **Tools:** `git`; `flyctl` (installed in [step 1](#1-install-flyctl); the setup script tells you how if it is missing);
+  **Node.js 22 or newer** for the admin page (`node --version`) and for building from source; Docker for the Docker path;
+  a GitHub account for path C. A bash or PowerShell terminal.
+
 ## Choose your setup path
 
 | Path | Best for | You need |
 |---|---|---|
-| **A. One command** (recommended) | Anyone with a terminal | A Fly account, a read-only ITAM/DEX login, bash or PowerShell |
+| **A. One command** (recommended) | Anyone with a terminal | The items above: Fly account, ITAM/DEX login and address, bash or PowerShell |
 | **B. Manual, step by step** | Learning each step, or custom setups | The same, plus the steps 1 to 8 below |
 | **C. Online (browser + GitHub Actions)** | Repeat deploys from GitHub after the app exists | A GitHub fork, a Fly deploy token; first setup still needs A or B |
 | **D. Docker on another machine** | A host you run yourself | Docker, a TLS proxy or an SSH tunnel; see [below](#docker-hosted-on-another-machine) |
@@ -22,6 +36,7 @@ macOS / Linux (bash):
 
 ```bash
 git clone https://github.com/hov172/itam-mcp.git && cd itam-mcp
+export ITAMDEX_BASE_URL=https://itam.example.edu/api/v2    # your own ITAM/DEX API address (it asks if you skip this)
 scripts/fly-setup.sh --app <your-unique-app-name>
 ```
 
@@ -29,13 +44,14 @@ Windows (PowerShell; if scripts are blocked run `Set-ExecutionPolicy -Scope Proc
 
 ```powershell
 git clone https://github.com/hov172/itam-mcp.git; cd itam-mcp
+$env:ITAMDEX_BASE_URL = 'https://itam.example.edu/api/v2'   # your own ITAM/DEX API address (it asks if you skip this)
 .\scripts\fly-setup.ps1 -App <your-unique-app-name>
 ```
 
 It asks for your ITAM/DEX login with the input hidden: an access token, or a username and password. Passing them in the
 environment (`ITAMDEX_TOKEN=... scripts/fly-setup.sh`) also works but leaves them in your shell history. Options:
 `--org <slug>` (default `personal`; see `fly orgs list`), `--region <code>` (default `iad`; see `fly platform regions`),
-`--yes` to skip the confirmation. `ITAMDEX_BASE_URL` sets the ITAM address for both the setup check and the deployed server. The setup check must get a complete list of reports back before anything is created, and a 419 is reported as "rejected or throttled" (wait and run it again) rather than as a plain rejection.
+`--yes` to skip the confirmation. `ITAMDEX_BASE_URL` (required; prompted for when unset in an interactive terminal) sets the ITAM address for both the setup check and the deployed server. The setup check must get a complete list of reports back before anything is created, and a 419 is reported as "rejected or throttled" (wait and run it again) rather than as a plain rejection.
 
 What it does, in order: checks `flyctl` (tells you how to install it if missing) and your Fly login (opens the browser login if
 needed), checks the ITAM/DEX login against the ITAM API, creates the app, generates a 64-character bearer token and a
@@ -52,7 +68,7 @@ After it finishes:
 1. **Connect your clients:** see [Connect your clients](#connect-your-clients).
 2. **Give each person their own token.** Run the admin page with the admin token (see [Start the admin page](#start-the-admin-page)),
    add people on the People card, then `fly secrets unset -a <app> MCP_HTTP_TOKEN` to retire the shared token.
-3. **Add a spend alert** (whole dollars, minimum $1): `fly billing alert set 5 -o <org>`.
+3. **Add a spend alert** in the Fly.io dashboard under Billing, so a runaway bill is caught early.
 
 ### B. Manual, step by step
 
@@ -116,13 +132,9 @@ To deploy from GitHub after the app exists:
   pruned automatically. To prune, list first with
   `fly ssh console -a <your-app> -C "find /app/reports/audit_log -name 'audit-*.jsonl' -mtime +365 -print"`, and add `-delete` once the list is right.
 
-## Prerequisites
-
-- A Fly.io account (`fly auth signup` or https://fly.io/app/sign-up). Fly may ask for a card or credit before the first deploy.
-- A read-only ITAM/DEX login (see [The ITAM/DEX login](#the-itamdex-login)).
-- This repository checked out locally.
-
 ## 1. Install flyctl
+
+Steps 1 to 8 assume the items in [Before you start](#before-you-start) and this repository cloned locally.
 
 **macOS / Linux:**
 
@@ -210,8 +222,8 @@ TOKEN=$(openssl rand -hex 32)                      # 64 chars
 ADMIN=$(openssl rand -hex 32)
 dq() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }   # escape \ and " for a double-quoted dotenv value
 # Secrets go to Fly over stdin, so they never appear on a command line (ps) or in history.
-printf 'ITAMDEX_USERNAME="%s"\nITAMDEX_PASSWORD="%s"\nMCP_HTTP_TOKEN="%s"\nMCP_ADMIN_TOKEN="%s"\n' \
-  "$(dq '<read-only account>')" "$(dq "$PW")" "$TOKEN" "$ADMIN" | fly secrets import --stage -a <your-app>
+printf 'ITAMDEX_BASE_URL="%s"\nITAMDEX_USERNAME="%s"\nITAMDEX_PASSWORD="%s"\nMCP_HTTP_TOKEN="%s"\nMCP_ADMIN_TOKEN="%s"\n' \
+  "https://itam.example.edu/api/v2" "$(dq '<read-only account>')" "$(dq "$PW")" "$TOKEN" "$ADMIN" | fly secrets import --stage -a <your-app>
 unset PW
 echo "$TOKEN"; echo "$ADMIN"                        # save both in a password manager NOW, then close the terminal
 ```
@@ -224,13 +236,13 @@ $TOKEN = New-Token; $ADMIN = New-Token
 $Pw = Read-Host "ITAM/DEX password" -AsSecureString
 $PwPlain = [Net.NetworkCredential]::new("", $Pw).Password
 $esc = { param($s) $s.Replace('\', '\\').Replace('"', '\"') }
-"ITAMDEX_USERNAME=`"$(& $esc '<read-only account>')`"`nITAMDEX_PASSWORD=`"$(& $esc $PwPlain)`"`nMCP_HTTP_TOKEN=`"$TOKEN`"`nMCP_ADMIN_TOKEN=`"$ADMIN`"" | fly secrets import --stage -a <your-app>
+"ITAMDEX_BASE_URL=`"https://itam.example.edu/api/v2`"`nITAMDEX_USERNAME=`"$(& $esc '<read-only account>')`"`nITAMDEX_PASSWORD=`"$(& $esc $PwPlain)`"`nMCP_HTTP_TOKEN=`"$TOKEN`"`nMCP_ADMIN_TOKEN=`"$ADMIN`"" | fly secrets import --stage -a <your-app>
 Remove-Variable PwPlain
 $TOKEN; $ADMIN                                      # save both in a password manager NOW, then close the terminal
 ```
 
-To use an access token instead of a username and password, set `ITAMDEX_TOKEN` and leave the other two out. A token expires; a
-username and password does not. To point the server at a different ITAM address, also set `ITAMDEX_BASE_URL`.
+Replace `https://itam.example.edu/api/v2` with your own ITAM/DEX API address; it is required. To use an access token instead of a
+username and password, set `ITAMDEX_TOKEN` and leave the other two out. A token expires; a username and password does not.
 
 ### Start the admin page
 
@@ -408,10 +420,12 @@ The container serves HTTP on `PORT` (default 8080, all interfaces) and does no T
 loopback when a proxy sits on the same machine:
 
 ```bash
+V=$(node -p "require('./package.json').version")      # run from the repository root
+docker build --build-arg VERSION=$V -t itam-mcp:$V .
 docker run -d --name mcp --restart unless-stopped --env-file .env \
   -e MCP_TRANSPORT=http -e MCP_ADMIN_TOKEN -e MCP_WRITE_AUDIT_DIR=/app/reports/audit_log \
   -v mcp-reports:/app/reports \
-  -p 127.0.0.1:8080:8080 itam-mcp:<version>
+  -p 127.0.0.1:8080:8080 itam-mcp:$V
 ```
 
 `MCP_ADMIN_TOKEN` is 32 or more characters; keep it out of `.env` files you commit and out of shell history. The container needs:
@@ -419,7 +433,7 @@ docker run -d --name mcp --restart unless-stopped --env-file .env \
 | Variable | Needed | What it is |
 |---|---|---|
 | `ITAMDEX_USERNAME` and `ITAMDEX_PASSWORD`, or `ITAMDEX_TOKEN` | yes (or save one, below) | A read-only ITAM/DEX login (a token wins over a username and password). |
-| `ITAMDEX_BASE_URL` | no | The ITAM/DEX API address. Default `https://itam.example.edu/api/v2`. |
+| `ITAMDEX_BASE_URL` | **yes** | Your ITAM/DEX API address, for example `https://itam.example.edu/api/v2`. The built-in default is only a placeholder. |
 | `MCP_TRANSPORT=http` | yes | Serve over HTTP instead of stdio. |
 | `MCP_ADMIN_TOKEN` | yes, for the admin page | 32 or more characters; also the key that protects saved credentials. |
 
@@ -488,7 +502,7 @@ step 6 (both restart the app). Plain settings live in the `[env]` block of `fly.
 |---|---|---|
 | `ITAMDEX_USERNAME`, `ITAMDEX_PASSWORD` | secret | A read-only ITAM/DEX login shared by all token holders. |
 | `ITAMDEX_TOKEN` | secret | Instead of a username and password: a bearer token from `POST /token`, which expires. |
-| `ITAMDEX_BASE_URL` | secret or `fly.toml` | The ITAM/DEX API. Default `https://itam.example.edu/api/v2`. |
+| `ITAMDEX_BASE_URL` | secret or `fly.toml` | **Required.** Your ITAM/DEX API address. The built-in default (`https://itam.example.edu/api/v2`) is a placeholder that will not work. |
 | `ITAMDEX_MAX_CONCURRENCY`, `ITAMDEX_TIMEOUT_MS`, `ITAMDEX_MAX_RETRIES` | `fly.toml` or secret | Requests in flight (default 4), request timeout (30000 ms) and retries (3). |
 | `ITAM_ALLOW_WRITES` | `fly.toml` or secret | Leave unset. The 97 write tools stay refused. |
 | `MCP_HTTP_TOKEN` | secret | One shared bearer token (min 32 chars); appears in logs as `default`. |

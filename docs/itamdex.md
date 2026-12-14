@@ -23,13 +23,32 @@ v2 this project uses (`/api/v2`) is the API of that server, not the TeamDynamix 
 
 Search terms that lead here: Sassafras, KeyServer, KeyAccess, K2, ITAM/DEX, TeamDynamix ITAM, DEX.
 
+## What you need from ITAM/DEX before setup
+
+Collect these three things first (your ITAM/DEX administrator can supply them):
+
+| # | You need | Where it goes | How to check it |
+|---|----------|---------------|-----------------|
+| 1 | **The API address of your instance**, ending in `/api/v2` (for example `https://itam.example.edu/api/v2`). It is the host you already use to sign in to ITAM/DEX (formerly KeyServer / K2), plus `/api/v2`. | `ITAMDEX_BASE_URL` | `curl -s -o /dev/null -w "%{http_code}\n" https://<your-host>/api/v2/` should return an HTTP status (not a connection error). |
+| 2 | **A dedicated, read-only login**: a username and password, or an access token. Do not use a personal admin account. | `ITAMDEX_USERNAME` and `ITAMDEX_PASSWORD`, or `ITAMDEX_TOKEN` | Run `itam_check_permissions` after the server starts (see the README quick start). |
+| 3 | **Network reach**: the machine that runs this server must be able to open HTTPS to that host (VPN or allow-list if your instance is internal). A hosted server (Fly.io) can only reach an instance that is reachable from the internet. | n/a | The curl above, run from the machine that will host the server. |
+
+Rights for a read-only login: `view` on the tables you want to ask about (for example `computer`, `device`, `product`, `purchase`, `user`, `policy`, `report`).
+Tools the login cannot use are hidden, and `itam_check_permissions` lists what it can read. Keep write rights off until you need them
+(see [`write-safety.md`](write-safety.md)).
+
+**Getting a token (optional).** If your administrator prefers tokens over a password, a token is requested with `POST <base-url>/token` and
+a body like `{"lifetime": 86400, "scope": ["table.computer.view"]}` (the scope example below shows the format). Tokens expire, so a password login is simpler
+for a long-running server. The exact sign-in method for `/token` can differ by instance; confirm it with your administrator or your instance's API documentation.
+The server never hands `/token` to the AI.
+
 ## Setup
 
 | Variable | Purpose |
 |----------|---------|
 | `ITAMDEX_USERNAME`, `ITAMDEX_PASSWORD` | Basic auth. |
 | `ITAMDEX_TOKEN` | Bearer JWT (from `POST /token`) instead of Basic. A token wins if both are set. |
-| `ITAMDEX_BASE_URL` | Default `https://itam.example.edu/api/v2`. Use `https://`: the server does not enforce it, and an `http://` URL would send the login in clear. |
+| `ITAMDEX_BASE_URL` | The API address of your instance. **Set it:** the default, `https://itam.example.edu/api/v2`, is only a placeholder. Use `https://`: the server does not enforce it, and an `http://` URL would send the login in clear. |
 | `ITAMDEX_TIMEOUT_MS` | Per-request timeout. Default `30000`. |
 | `ITAMDEX_MAX_RETRIES` | Retries. Default `3`. |
 | `ITAMDEX_MAX_CONCURRENCY` | Most requests in flight at once on one login. Default `4`. ITAM answers HTTP 419 when too many arrive together. |

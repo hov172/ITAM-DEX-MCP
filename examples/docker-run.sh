@@ -19,6 +19,7 @@ docker run --rm -i --env-file .env \
 
 # Or pass env vars directly:
 # docker run --rm -i \
+#   -e ITAMDEX_BASE_URL=https://itam.example.edu/api/v2 \
 #   -e ITAMDEX_TOKEN=your-token-here \
 #   "itam-mcp:$V"
 

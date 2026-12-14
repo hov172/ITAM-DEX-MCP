@@ -4,6 +4,7 @@
       "command": "node",
       "args": ["/absolute/path/to/itam-mcp/dist/index.js"],
       "env": {
+        "ITAMDEX_BASE_URL": "https://itam.example.edu/api/v2",
         "ITAMDEX_USERNAME": "your-username",
         "ITAMDEX_PASSWORD": "your-password",
         "ITAM_ALLOW_WRITES": "true",

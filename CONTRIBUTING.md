@@ -17,6 +17,7 @@ Node 22 is the minimum supported version (`engines` in `package.json`). CI runs 
 Run against your own ITAM/DEX account for testing:
 
 ```bash
+export ITAMDEX_BASE_URL=https://<your-itam-host>/api/v2    # required: your instance's API address
 export ITAMDEX_USERNAME=... ITAMDEX_PASSWORD=...      # a read-only account; the server does not load .env itself
 npm run dev      # runs src/index.ts via tsx (no build step)
 ```

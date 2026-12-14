@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Docs: the quick start, client examples and prerequisites now say that `ITAMDEX_BASE_URL` must be set to your own instance, and organization-specific wording was removed.
+
 ## [0.3.0] - 2026-12-14
 
 - **Hide usernames from the AI.** `MCP_HIDE_USERNAMES=1` filters every tool result before it leaves the server: user fields (`UserName`, `FullName`, `PrimaryEmail`, `user`, `owner` and similar) become stable codes such as `user-7f3a09bc` (a keyed hash; set `MCP_HIDE_USERNAMES_KEY` so codes survive restarts), and any name the server has seen is replaced everywhere else in the text. Codes in later arguments are turned back into the real name, so lookups and writes still work. Report files on disk keep the real names. See `docs/hide-usernames.md`.
@@ -40,7 +42,7 @@ Server-side accounts, the admin page, one-command Fly setup, saved credentials a
 - **Saved credentials (opt-in).** `MCP_CREDENTIAL_STORE=1` lets the admin page, started with `MCP_SERVER_URL`, save the ITAM/DEX login encrypted on the server's volume (`reports/.credentials.enc`, AES-256-GCM, scrypt key from `MCP_ADMIN_TOKEN`). The login is checked against ITAM first (`GET /report/items`, no redirects, https or localhost only), applied at the next restart, and the store fails closed when it cannot be read. A server with no ITAM login still starts when the store is opted in and the admin token is set.
 - **Admin page.** `scripts/admin-ui.mjs` (local, `127.0.0.1` only, one-time link and PIN): people, tool allow and deny lists (`ITAM_TOOL_ALLOWLIST`, `ITAM_TOOL_DENYLIST`), request limits, report retention, storage and logs on Fly, a read-only server settings card, and the ITAM/DEX login card. It works against a Fly app (`FLY_APP`) or any server address (`MCP_SERVER_URL`).
 - **Fly and Docker setup.** `scripts/fly-setup.sh` and `.ps1` (one command: checks the ITAM login, creates the app, generates the tokens, sets the secrets over stdin, deploys and verifies), `scripts/fly-users.sh` and `.ps1`, a Docker entrypoint that makes the Fly volume writable, a health check, per-machine concurrency limits, and the write audit log on the volume.
-- **Signed download links** for `export_itam_report` and `generate_itam_audit_report` over HTTP (`/dl/`, 15 minutes by default), report retention (`MCP_REPORTS_MAX_AGE_DAYS`, `MCP_REPORTS_KEEP_LATEST`), a free-space guard and archive size cap.
+- **Signed download links** for `export_itam_report` and `generate_itam_audit_report` over HTTP (`/dl/`, 15 minutes by default), report retention (`MCP_REPORTS_MAX_AGE_DAYS`, `MCP_REPORTS_KEEP_LATEST`), an archive size cap (`MCP_REPORTS_MIN_FREE_MB` is reserved and not yet enforced by the report tools).
 - **Documentation and project files.** `docs/` (tools, write safety, ITAM/DEX, Fly deployment, connecting, operations, architecture), `examples/`, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `.env.example`, `.nvmrc`, CI on Node 22, 24 and 26, issue and pull request templates, and dependabot.
 - **Tests** for the account store, credential store, HTTP transport, report files, admin page, Fly scripts and the documented tool counts.
 
@@ -66,7 +68,7 @@ Server-side accounts, the admin page, one-command Fly setup, saved credentials a
 
 ## [0.1.0] - 2026-12-11
 
-First release. An MCP server for TeamDynamix ITAM/DEX only,.
+First release. An MCP server for TeamDynamix ITAM/DEX only.
 
 - 186 tools: every ITAM/DEX operation as an `itam_*` tool, plus `itam_query`, `itam_list_divisions`,
   `itam_check_permissions`, the saved-report tools, `itam_software_audit`, `itam_license_compliance`,

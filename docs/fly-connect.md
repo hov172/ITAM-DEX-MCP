@@ -1,6 +1,6 @@
 # Connect to a hosted itam-mcp server
 
-For someone who has been given access to a itam-mcp server (on Fly.io, or any host that runs it in HTTP mode).
+For someone who has been given access to an itam-mcp server (on Fly.io, or any host that runs it in HTTP mode).
 You do **not** need Fly.io, Docker, or an ITAM/DEX login. You only need two things from the server owner:
 
 | You need | Looks like |

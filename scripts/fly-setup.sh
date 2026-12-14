@@ -16,12 +16,12 @@
 #           --region RC  primary region code, e.g. iad, lhr, syd (default: iad)
 #           --yes        skip the confirmation prompt
 # Environment: ITAMDEX_TOKEN, or ITAMDEX_USERNAME + ITAMDEX_PASSWORD (else prompted; use a read-only
-#              account), optional ITAMDEX_BASE_URL (default https://itam.example.edu/api/v2), FLY_BIN,
+#              account), ITAMDEX_BASE_URL (REQUIRED: your own ITAM/DEX API address, prompted if unset), FLY_BIN,
 #              FLY_APP_URL (the last exists for testing; leave it unset).
 set -euo pipefail
 
 FLY="${FLY_BIN:-fly}"
-ITAM_URL="${ITAMDEX_BASE_URL:-https://itam.example.edu/api/v2}"
+ITAM_URL="${ITAMDEX_BASE_URL:-}"
 APP="${FLY_APP:-}"
 ORG="${FLY_ORG:-personal}"
 REGION="${FLY_REGION:-iad}"
@@ -70,6 +70,9 @@ if [[ -z "$APP" && -t 0 ]]; then read -r -p "Fly app name (globally unique, e.g.
 [[ "$APP" =~ $NAME_PATTERN ]] || die "app name must be 3-30 chars: lowercase letters, digits and dashes, not starting or ending with a dash."
 [[ "$REGION" =~ $REGION_PATTERN ]] || die "region must be a 3-letter code such as iad, lhr or syd (see 'fly platform regions')."
 [[ -n "$ORG" ]] || die "organization slug is empty."
+
+if [[ -z "$ITAM_URL" && -t 0 ]]; then read -r -p "ITAM/DEX API address (e.g. https://itam.example.edu/api/v2): " ITAM_URL; fi
+[[ -n "$ITAM_URL" ]] || die "set ITAMDEX_BASE_URL to your own ITAM/DEX API address, e.g. https://itam.example.edu/api/v2 (or run interactively to be prompted)."
 
 ITAM_TOKEN_VALUE="${ITAMDEX_TOKEN:-}"
 ITAM_USER_VALUE="${ITAMDEX_USERNAME:-}"
@@ -139,9 +142,7 @@ fi
 SECRETS="$(printf 'MCP_HTTP_TOKEN="%s"\nMCP_ADMIN_TOKEN="%s"' "$TOKEN" "$ADMIN_TOKEN")"
 # The ITAM/DEX login (read-only account). Passed over stdin so it never appears in the process list.
 dq() { local v="${1//\\/\\\\}"; printf '%s' "${v//\"/\\\"}"; }   # escape \ and " for a double-quoted dotenv value
-if [[ -n "${ITAMDEX_BASE_URL:-}" ]]; then
-  SECRETS+="$(printf '\nITAMDEX_BASE_URL="%s"' "$(dq "$ITAM_URL")")"
-fi
+SECRETS+="$(printf '\nITAMDEX_BASE_URL="%s"' "$(dq "$ITAM_URL")")"
 if [[ -n "$ITAM_TOKEN_VALUE" ]]; then
   SECRETS+="$(printf '\nITAMDEX_TOKEN="%s"' "$(dq "$ITAM_TOKEN_VALUE")")"
 else

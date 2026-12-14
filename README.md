@@ -92,7 +92,10 @@ Claude decides which tools to call and in what combination. You just ask.
 
 - For Docker, install Docker and start its engine. For a source install or the local admin page, use **Node.js 22 or later** (`node --version`).
 - **An ITAM/DEX login**: a username and password, or an access token (`ITAMDEX_TOKEN`). Use a dedicated, **read-only** account; it is enough
-  for everything except the write tools.
+  for everything except the write tools. If you do not have one, ask your ITAM/DEX administrator to create it. A token comes from `POST /token`
+  and can be limited with a scope (see [Setup in `docs/itamdex.md`](docs/itamdex.md#setup)); it expires.
+- **The API address of your own ITAM/DEX instance** (`ITAMDEX_BASE_URL`), ending in `/api/v2`, for example `https://itam.example.edu/api/v2`.
+  **You must set it:** the built-in default is only a placeholder and will not reach your server. Your ITAM/DEX administrator can tell you the address.
 - **Claude Desktop** or **Claude Code** (or any MCP-compatible client).
 
 **Optional, for Word and PDF reports:** `pandoc` for the Word output, and WeasyPrint or a headless Chrome for PDF. Markdown and CSV always
@@ -105,7 +108,7 @@ work, and missing renderers are listed as skipped with a reason. The Docker imag
 
 ## Quick Start
 
-For one person using **Claude Code with Docker**, use the steps below in Bash or zsh. You need Git access to this private repository, a running Docker engine (`docker info`), and the Claude Code CLI (`claude --version`). Docker supplies Node.js. For **Claude Desktop, Codex or Windows client configuration**, see [Connect a client](#connect-a-client). For a **browser admin page**, use the HTTP setup below.
+For one person using **Claude Code with Docker**, use the steps below in Bash or zsh. You need Git, a running Docker engine (`docker info`), and the Claude Code CLI (`claude --version`). Docker supplies Node.js. For **Claude Desktop, Codex or Windows client configuration**, see [Connect a client](#connect-a-client). For a **browser admin page**, use the HTTP setup below.
 
 1. **Build the image.** From an existing checkout, start at `docker build`. For a fresh checkout:
 
@@ -122,7 +125,7 @@ For one person using **Claude Code with Docker**, use the steps below in Bash or
    chmod 600 .env
    ```
 
-   Open `.env` in your editor. Uncomment `ITAMDEX_USERNAME=` and `ITAMDEX_PASSWORD=` and enter the read-only account's values. For an access token, fill in `ITAMDEX_TOKEN=` instead. Put each value on its own line, without surrounding quotes or trailing comments. The file is gitignored and excluded from the Docker build.
+   Open `.env` in your editor. Uncomment `ITAMDEX_BASE_URL=` and set it to your instance's API address (`https://<your-itam-host>/api/v2`). Uncomment `ITAMDEX_USERNAME=` and `ITAMDEX_PASSWORD=` and enter the read-only account's values. For an access token, fill in `ITAMDEX_TOKEN=` instead. Put each value on its own line, without surrounding quotes or trailing comments. The file is gitignored and excluded from the Docker build.
 
 3. **Register the server.** Run this from the checkout so Claude saves absolute paths. The default Claude Code scope is local to this project.
 
@@ -142,7 +145,7 @@ For one person using **Claude Code with Docker**, use the steps below in Bash or
 |---|---|
 | **Just try it, read-only (above)** | The Quick Start command. Writes are off, and the account can be read-only. |
 | **Use an access token** | Set `ITAMDEX_TOKEN` in `.env` (a token from `POST /token`; it expires). |
-| **A different ITAM address** | Set `ITAMDEX_BASE_URL=https://host/api/v2` in `.env`. Use `https://`: an `http://` address would send the login in clear. |
+| **Point at your ITAM address (required)** | Set `ITAMDEX_BASE_URL=https://host/api/v2` in `.env` (Quick start step 2). Use `https://`: an `http://` address would send the login in clear. |
 | **Allow changes** | Change the Docker argument in the client configuration to `-e ITAM_ALLOW_WRITES=true`. Every write supports an optional dry run. High and critical writes require a confirm token by default. See [Write safety](#write-safety). |
 | **From source, no Docker** | [Install](#install), Option A, then set the ITAM credentials in the launching environment or your MCP client's `env` block. |
 | **Several people, shared server** | Run it as a service in HTTP mode: a Docker container on your own host ([Docker hosted on another machine](docs/fly-deploy.md#docker-hosted-on-another-machine)) or [Fly.io](#run-it-remotely-on-flyio). Each person gets their own revocable token, and remote callers are read-only unless the operator allows writes. |
@@ -162,6 +165,7 @@ read -rs MCP_ADMIN_TOKEN && export MCP_ADMIN_TOKEN
 printf '\n'
 docker run -d --name itam-http -p 127.0.0.1:8080:8080 \
   -e MCP_TRANSPORT=http -e MCP_ADMIN_TOKEN -e MCP_CREDENTIAL_STORE=1 \
+  -e ITAMDEX_BASE_URL=https://<your-itam-host>/api/v2 \
   -e MCP_PUBLIC_URL=http://127.0.0.1:8080 -e MCP_WRITE_AUDIT_DIR=/app/reports/audit_log \
   -v itam-reports:/app/reports itam-mcp
 curl --fail http://127.0.0.1:8080/healthz
@@ -173,7 +177,7 @@ Enter the terminal PIN in the browser. Under **ITAM/DEX login**, enter the read-
 **Existing HTTP server.** Skip the container creation. Export the server's existing `MCP_ADMIN_TOKEN` in your terminal as above, then run **one** launcher command from the checkout:
 
 - Local Docker: `MCP_SERVER_URL=http://127.0.0.1:8080 node scripts/admin-ui.mjs`
-- Remote Docker: `MCP_SERVER_URL=https://mcp.example.edu node scripts/admin-ui.mjs` (replace the hostname).
+- Remote Docker: `MCP_SERVER_URL=https://mcp.example.com node scripts/admin-ui.mjs` (replace the hostname).
 - Fly: `FLY_APP=your-existing-app node scripts/admin-ui.mjs` (use your app name and log in with the Fly CLI).
 
 The terminal prints a one-time link and a 6-digit PIN. Open the link, enter the PIN (three wrong tries burn the link), and manage the server from
@@ -263,6 +267,7 @@ Open `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) o
       "command": "node",
       "args": ["/absolute/path/to/itam-mcp/dist/index.js"],
       "env": {
+        "ITAMDEX_BASE_URL": "https://<your-itam-host>/api/v2",
         "ITAMDEX_USERNAME": "your-readonly-username",
         "ITAMDEX_PASSWORD": "your-password"
       }
@@ -271,7 +276,7 @@ Open `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) o
 }
 ```
 
-Fully quit and restart Claude Desktop. For Docker, use [`examples/claude-desktop-docker.json`](examples/claude-desktop-docker.json); for writes,
+Replace `<your-itam-host>` with your ITAM/DEX server's address. Fully quit and restart Claude Desktop. For Docker, use [`examples/claude-desktop-docker.json`](examples/claude-desktop-docker.json); for writes,
 [`examples/claude-desktop-with-writes.json`](examples/claude-desktop-with-writes.json). To use a hosted server instead, see
 [`docs/fly-connect.md`](docs/fly-connect.md).
 
@@ -279,6 +284,7 @@ Fully quit and restart Claude Desktop. For Docker, use [`examples/claude-desktop
 
 ```bash
 claude mcp add itam \
+  -e ITAMDEX_BASE_URL=https://<your-itam-host>/api/v2 \
   -e ITAMDEX_USERNAME=your-readonly-username -e ITAMDEX_PASSWORD=your-password \
   -- node /absolute/path/to/itam-mcp/dist/index.js
 claude mcp list
@@ -296,6 +302,7 @@ command = "node"
 args = ["/absolute/path/to/itam-mcp/dist/index.js"]
 
 [mcp_servers.itam.env]
+ITAMDEX_BASE_URL = "https://<your-itam-host>/api/v2"
 ITAMDEX_USERNAME = "your-readonly-username"
 ITAMDEX_PASSWORD = "your-password"
 ```
@@ -339,7 +346,7 @@ The server reads only real environment variables. [`.env.example`](.env.example)
 | Variable | Default | Meaning |
 |---|---|---|
 | `ITAMDEX_TOKEN` or `ITAMDEX_USERNAME` + `ITAMDEX_PASSWORD` | none | Required for ITAM access. An HTTP server with saved credentials enabled and an admin token can start before a login is configured. A token wins if both are set. |
-| `ITAMDEX_BASE_URL` | none: **set this** (placeholder `https://itam.example.edu/api/v2`) | The API address of your ITAM/DEX instance. |
+| `ITAMDEX_BASE_URL` | placeholder `https://itam.example.edu/api/v2`: **you must set this** | The API address of your ITAM/DEX instance. |
 | `ITAMDEX_MAX_CONCURRENCY` | `4` | Most requests in flight at once on one login. ITAM answers `419` when it is overloaded; those reads are retried. |
 | `ITAMDEX_TIMEOUT_MS` | `30000` | Per-request timeout. |
 | `ITAMDEX_MAX_RETRIES` | `3` | Retries on `429`, and on `5xx` or timeouts for `GET`, `HEAD`, `PUT` and `DELETE`. |

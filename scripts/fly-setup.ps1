@@ -16,7 +16,7 @@
   If scripts are blocked, run once in this window: Set-ExecutionPolicy -Scope Process Bypass
 
   Environment: ITAMDEX_TOKEN, or ITAMDEX_USERNAME + ITAMDEX_PASSWORD (else prompted; use a read-only
-  account), optional ITAMDEX_BASE_URL (default https://itam.example.edu/api/v2).
+  account), ITAMDEX_BASE_URL (REQUIRED: your own ITAM/DEX API address, prompted if unset).
   Testing only; leave unset: FLY_BIN, FLY_APP_URL, HEALTH_ATTEMPTS, HEALTH_DELAY.
 #>
 [CmdletBinding()]
@@ -29,7 +29,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $Fly = if ($env:FLY_BIN) { $env:FLY_BIN } else { 'fly' }
-$ItamUrl = $(if ($env:ITAMDEX_BASE_URL) { $env:ITAMDEX_BASE_URL } else { 'https://itam.example.edu/api/v2' }).TrimEnd('/')
+$ItamUrl = $(if ($env:ITAMDEX_BASE_URL) { $env:ITAMDEX_BASE_URL } else { '' }).TrimEnd('/')
 $HealthAttempts = if ($env:HEALTH_ATTEMPTS) { [int]$env:HEALTH_ATTEMPTS } else { 18 }
 $HealthDelay = if ($env:HEALTH_DELAY) { [int]$env:HEALTH_DELAY } else { 5 }
 $Interactive = [Environment]::UserInteractive -and -not [Console]::IsInputRedirected
@@ -76,6 +76,9 @@ if (-not $App -and $Interactive) { $App = Read-Host 'Fly app name (globally uniq
 if ($App -notmatch '^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$') { Fail 'app name must be 3-30 chars: lowercase letters, digits and dashes, not starting or ending with a dash.' }
 if ($Region -notmatch '^[a-z]{3}$') { Fail "region must be a 3-letter code such as iad, lhr or syd (see 'fly platform regions')." }
 if (-not $Org) { Fail 'organization slug is empty.' }
+
+if (-not $ItamUrl -and $Interactive) { $ItamUrl = (Read-Host 'ITAM/DEX API address (e.g. https://itam.example.edu/api/v2)').Trim().TrimEnd('/') }
+if (-not $ItamUrl) { Fail 'set $env:ITAMDEX_BASE_URL to your own ITAM/DEX API address, e.g. https://itam.example.edu/api/v2 (or run interactively to be prompted).' }
 
 $ItamToken = $env:ITAMDEX_TOKEN
 $ItamUser = $env:ITAMDEX_USERNAME
@@ -142,7 +145,7 @@ $AdminToken = ($bytes | ForEach-Object { $_.ToString('x2') }) -join ''
 $Secrets = "MCP_HTTP_TOKEN=`"$Token`"`nMCP_ADMIN_TOKEN=`"$AdminToken`""
 # The ITAM/DEX login (read-only account). Passed over stdin so it never appears in the process list.
 function Dq([string]$v) { $v.Replace('\', '\\').Replace('"', '\"') }   # escape \ and " for a double-quoted dotenv value
-if ($env:ITAMDEX_BASE_URL) { $Secrets += "`nITAMDEX_BASE_URL=`"$(Dq $ItamUrl)`"" }
+$Secrets += "`nITAMDEX_BASE_URL=`"$(Dq $ItamUrl)`""
 if ($ItamToken) { $Secrets += "`nITAMDEX_TOKEN=`"$(Dq $ItamToken)`"" }
 else { $Secrets += "`nITAMDEX_USERNAME=`"$(Dq $ItamUser)`"`nITAMDEX_PASSWORD=`"$(Dq $ItamPass)`"" }
 $Secrets | & $Fly secrets import -a $App --stage
