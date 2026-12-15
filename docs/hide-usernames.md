@@ -53,7 +53,7 @@ To turn it off on Fly: `fly secrets unset -a <app> MCP_HIDE_USERNAMES` (or **Tur
 
 ## What changes
 
-**User fields become codes.** Any string value under one of these keys (case and `_` or `-` ignored) is replaced: `username`, `full_name`, `display_name`, `email`, `user_email`, `login`, `logged_in_user`, `last_user`, `primary_user`, `assigned_to`, `owner`, plus the ITAM/DEX ones `user` (the user on a computer or in a connection list), `computer_user_name`, `primary_email` and `alert_email`. That covers ITAM user records (`UserName`, `FullName`, `PrimaryEmail`) from `itam_list_users` and `itam_get_user`, and the `user` column of `itam_list_computers`, `itam_get_computer` and `itam_user_connections`. The same person always gets the same code, even with different capitals. A shared or generic account such as `admin` is treated like any other name.
+**User fields become codes.** Any string value under one of these keys (case and `_` or `-` ignored) is replaced: `username`, `full_name`, `display_name`, `email`, `user_email`, `login`, `logged_in_user`, `last_user`, `primary_user`, `assigned_to`, `owner`, plus the ITAM/DEX ones `user` (the user on a computer or in a connection list), `computer_user_name`, `primary_email` and `alert_email`, and login names under other labels: `user_id` (ITAM/DEX's `KSUsers.userID`), `user_full_name`, `user_display_name`, `user_login`, `login_name`, `logon_name`, `account_name`, `sAMAccountName`, `user_principal_name`, `upn`, `last_logged_on_user`, `last_logon_user`, `console_user` and `current_user`. That covers ITAM user records (`UserName`, `FullName`, `PrimaryEmail`) from `itam_list_users` and `itam_get_user`, and the `user` column of `itam_list_computers`, `itam_get_computer` and `itam_user_connections`. The same person always gets the same code, even with different capitals. A shared or generic account such as `admin` is treated like any other name.
 
 Before (what the server fetched):
 
@@ -66,6 +66,10 @@ After (what Claude receives):
 ```json
 [{ "UserName": "user-7f3a09bc", "FullName": "user-c41e5d02", "PrimaryEmail": "user-90ab3c17" }]
 ```
+
+**First and last names** (`first_name`, `last_name`, `given_name`, `surname`, `user_first_name`, `user_last_name`) become codes where they stand, but are not searched for anywhere else, so a first name such as "Will" or "May" does not turn ordinary words into codes. "First Last" together is.
+
+**The ITAM/DEX user list is learned at startup.** The server reads its user list (`itam_list_users`) when it starts and every six hours, and the first tool call waits for it (up to 15 seconds). A login is then hidden in any column or SQL alias `itam_query` returns (`SELECT userID AS "Admin Account"`), and inside computer names, not only under the field names above. The log says how many names it learned, never which. Numbers and IDs in that list are not treated as names, and neither are domains or divisions.
 
 **A second pass hides learned names everywhere else.** Once a name has appeared in a user field, it is replaced wherever it shows up in any later result: computer names, error messages, report text.
 
@@ -116,8 +120,9 @@ Wrote /Users/you/Desktop/claude-report.revealed.md (readable only by you).
 | `--key-file <file>` | Read the key from a file instead of `MCP_HIDE_USERNAMES_KEY`. The 64-character line in it is used, so a file with label lines works. |
 | `--reports <folder>` | Where to look for `user-connections.csv` files. Default: `reports/` (or `MCP_REPORTS_DIR`). |
 | `--names <file>` | Extra names, one per line (`#` lines ignored), for people who are in no report. |
+| `--itam` | Also read the ITAM/DEX user list, the same list the server learns at startup. Needs `ITAMDEX_USERNAME` and `ITAMDEX_PASSWORD` (or `ITAMDEX_TOKEN`) in your shell, and `ITAMDEX_BASE_URL` if yours is not the default. Use it for codes from `itam_query`. |
 
-**Where it gets the names.** The codes are one-way, so the script rebuilds them: it takes every name from the `User` column of the `user-connections.csv` files under `reports/` (the ITAM audit report writes one), plus your `--names` list, computes each name's code with your key, and swaps matching codes. If you have no such report, a `--names` list is all it needs: put the usernames, one per line, in a file.
+**Where it gets the names.** The codes are one-way, so the script rebuilds them: it takes every name from the `User` column of the `user-connections.csv` files under `reports/` (the ITAM audit report writes one), plus your `--names` list and, with `--itam`, every ITAM/DEX user, computes each name's code with your key, and swaps matching codes. If you have no such report, a `--names` list is all it needs: put the usernames, one per line, in a file.
 
 **Examples.**
 

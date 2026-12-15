@@ -92,3 +92,47 @@ test("wrapper leaves results alone when the setting is off", async () => {
   const r = await call("itam_user_connections", {}, async () => ({ content: [{ type: "text", text: '{"username":"wanderson"}' }] }));
   assert.match(asText(r), /wanderson/);
 });
+
+test("ITAM SQL login columns (userID and directory attributes) are hidden", () => {
+  const h = createUsernameHider(KEY);
+  const out = h.redact({ rows: [
+    { userID: "adm_jsmith", userDomain: "ADMIN" },
+    { sAMAccountName: "bdoe", "User Principal Name": "bdoe@corp.com", LastLoggedOnUser: "ADMIN\\cwong" },
+  ] });
+  const text = JSON.stringify(out);
+  assert.doesNotMatch(text, /adm_jsmith|bdoe|cwong/i);
+  assert.equal(out.rows[0].userDomain, "ADMIN", "the domain itself is not a person");
+});
+
+test("a DOMAIN\\login also hides the bare login elsewhere", () => {
+  const h = createUsernameHider(KEY);
+  h.redact({ computerUserName: "ADMIN\\jdoe" });
+  const out = h.redactText("jdoe signed in; the domain is ADMIN");
+  assert.doesNotMatch(out, /jdoe/);
+  assert.match(out, /ADMIN/);
+});
+
+test("first and last names become codes in place but ordinary words survive", () => {
+  const h = createUsernameHider(KEY);
+  const out = h.redact({ userFirstName: "Will", userLastName: "May", note: "We will meet in May" });
+  assert.match(out.userFirstName, /^user-[0-9a-f]{8}$/);
+  assert.match(out.userLastName, /^user-[0-9a-f]{8}$/);
+  assert.equal(out.note, "We will meet in May");
+  assert.deepEqual(h.restore({ a: out.userFirstName }), { a: "Will" });
+});
+
+test("learnPeople learns a user directory so any column or alias is hidden", () => {
+  const h = createUsernameHider(KEY);
+  const added = h.learnPeople([
+    { id: "4821", userID: "adm_kpatel", userName: "Kiran Patel", userDomain: "ADMIN", userDivision: "Staff" },
+    { ident: "9b2d6f0e-1c3a-4e5b-8f7a-0c1d2e3f4a5b", accountLogin: "stu_lee", firstName: "Ann", lastName: "Lee" },
+  ]);
+  assert.ok(added >= 4);
+  const out = h.redact({ rows: [{ "Admin Account": "adm_kpatel", Who: "Kiran Patel", n: "4821", x: "stu_lee", y: "Ann Lee", d: "ADMIN", g: "Staff" }] });
+  const row = out.rows[0];
+  for (const k of ["Admin Account", "Who", "x", "y"]) assert.match(row[k], /^user-[0-9a-f]{8}$/, k);
+  assert.equal(row.n, "4821", "numeric ids are not names");
+  assert.equal(row.d, "ADMIN");
+  assert.equal(row.g, "Staff");
+  assert.equal(h.restore({ v: row["Admin Account"] }).v, "adm_kpatel");
+});

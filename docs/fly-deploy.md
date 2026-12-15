@@ -260,7 +260,7 @@ FLY_APP=<your-app> node scripts/admin-ui.mjs               # add --no-open to ju
 
 The terminal prints a one-time link and a 6-digit PIN. Open the link, enter the PIN (three wrong tries burn it), and manage the
 server from the page. It listens on port 47300 by default (`ADMIN_UI_PORT` overrides; if 47300 is busy and you did not set it,
-it uses any free port and says so), and exits after `ADMIN_UI_IDLE_MINUTES` (default 30) idle minutes. Run it from the repo root so
+it uses any free port and says so), and exits after 30 idle minutes by default. The **Idle timeout** card changes that (1 to 240 minutes) and saves the choice in `reports/fly-admin-settings.json`; a saved choice wins over `ADMIN_UI_IDLE_MINUTES`, which sets the starting value until you save one. Run it from the repo root so
 it finds `fly.toml` and the default `reports/` folder.
 
 What the page manages:

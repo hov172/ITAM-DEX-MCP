@@ -23,6 +23,7 @@ import { HttpError, positiveIntEnv } from "./http.js";
 import { WRITE_TIERS, CONFIRM_TIERS, type RiskTier } from "./safety/tiers.js";
 import { canonicalArgsHash, issueToken, redeemToken } from "./safety/confirm.js";
 import { redactArgs, writeAuditEntry, type AuditEntry } from "./safety/audit.js";
+import { listAllPages } from "./integrations/itamCross.js";
 import { hideUsernamesEnabled, sharedHider } from "./safety/hideUsernames.js";
 
 type Args = Record<string, unknown>;
@@ -229,8 +230,32 @@ function filterUsernames(result: ToolResult): ToolResult {
   return { ...result, content: filtered };
 }
 
+// ITAM/DEX's user list is learned up front, so a login is hidden in any column or alias an SQL query
+// returns, and inside computer names, even before it has appeared in a known user field.
+const ITAM_PEOPLE_REFRESH_MS = 6 * 60 * 60 * 1000;
+const ITAM_PEOPLE_WAIT_MS = 15_000;
+let itamPeople: Promise<void> | undefined;
+let itamPeopleAt = 0;
+export function loadItamPeople(): Promise<void> {
+  if (!hideUsernamesEnabled() || !ITAMDEX_ENABLED) return Promise.resolve();
+  if (itamPeople && Date.now() - itamPeopleAt < ITAM_PEOPLE_REFRESH_MS) return itamPeople;
+  itamPeopleAt = Date.now();
+  itamPeople = listAllPages<unknown>("itam_list_users", {}, 500, 100)
+    .then(({ rows, truncated }) => {
+      const added = sharedHider().learnPeople(rows);
+      console.error(`[hide-usernames] learned ${added} name(s) from ${rows.length} ITAM/DEX user record(s)${truncated ? " (list cut short)" : ""}`);
+    })
+    .catch((e) => {
+      itamPeopleAt = 0; // try again on the next call
+      console.error(`[hide-usernames] could not load the ITAM/DEX user list: ${formatError(e)}`);
+    });
+  return itamPeople;
+}
+
 export const withHiddenUsernames = (inner: (req: any, extra: any) => Promise<ToolResult>) => async (req: any, extra: any): Promise<ToolResult> => {
   if (!hideUsernamesEnabled()) return inner(req, extra);
+  // Wait for the user list (bounded), so the first results after a start are covered too.
+  await Promise.race([loadItamPeople(), new Promise<void>((done) => setTimeout(done, ITAM_PEOPLE_WAIT_MS).unref())]);
   const restored = { ...req, params: { ...req.params, arguments: sharedHider().restore(req.params.arguments ?? {}) } };
   return filterUsernames(await inner(restored, extra));
 };
@@ -323,6 +348,7 @@ async function main(): Promise<void> {
     void probeItamPermissions()
       .then((r) => console.error(`[itamdex] permission probe: ${JSON.stringify(r.read_access)}; hidden tools: ${(r.hidden_tools as string[]).length}`))
       .catch((e) => console.error(`[itamdex] permission probe failed: ${formatError(e)}`));
+    void loadItamPeople(); // when hiding usernames: learn every ITAM/DEX user before the first call needs it
   }
 
   const shutdown = async (signal: string) => {

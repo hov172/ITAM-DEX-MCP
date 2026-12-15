@@ -208,7 +208,7 @@ The whole page: [`docs/images/admin-02-overview.png`](docs/images/admin-02-overv
 
 The terminal prints a one-time link and a 6-digit PIN. Open the link, enter the PIN (three wrong tries burn the link), and manage the server from
 the page. Add `--no-open` to only print the link. The page listens on `127.0.0.1` only and exits after `ADMIN_UI_IDLE_MINUTES` (default 30) idle
-minutes. To let it save the ITAM/DEX login on a Docker server, start that container with `MCP_CREDENTIAL_STORE=1` too. Details:
+minutes. The page's **Idle timeout** card (1 to 240) saves a choice in `reports/fly-admin-settings.json`, and that saved choice wins over the variable. To let it save the ITAM/DEX login on a Docker server, start that container with `MCP_CREDENTIAL_STORE=1` too. Details:
 [`docs/fly-deploy.md`](docs/fly-deploy.md).
 
 ---
