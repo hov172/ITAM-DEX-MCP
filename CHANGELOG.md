@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.0] - 2026-12-15
 
 - Hide usernames: ITAM/DEX logins no longer reach Claude through `itam_query`. `userID` (KSUsers) and other login labels (`sAMAccountName`, `userPrincipalName`, `loginName`, `lastLoggedOnUser` and more) are now user fields; first and last names become codes in place without sweeping ordinary words; a `DOMAIN\login` also hides the bare login. The server learns the whole ITAM/DEX user list at startup (and every six hours, the first call waits up to 15 seconds), so a login is hidden under any column or SQL alias. `reveal-usernames.mjs --itam` reads the same list to turn those codes back into names.
 - Admin page: new **Idle timeout** card (`GET`/`PUT /api/idle`, whole minutes 1 to 240). The choice is saved in `reports/fly-admin-settings.json` and wins over `ADMIN_UI_IDLE_MINUTES` at the next launch. Settings writes now merge, so saving one choice no longer erases another, and the file is set owner-only.
