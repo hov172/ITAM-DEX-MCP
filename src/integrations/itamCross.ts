@@ -201,7 +201,7 @@ async function writeReport(deps: CrossDeps, args: Args) {
     md += `# ${BUCKET_TITLE[b]} (${rows.length})\n\n${mdTable(ITAM_COLS, rows)}\n`;
     csvs.push(csvFrom(`itam-only-${b === "90+" ? "90plus" : b}.csv`, ITAM_COLS, rows));
   }
-  md += `\\* Model name is derived from the ITAM model identifier using Apple's published model list; ITAM does not store it.\n\n_Generated ${date} by itam-mcp (get_itam_mdm_drift). Read-only; nothing was changed in ITAM/DEX or SimpleMDM._\n`;
+  md += `\\* Model name is derived from the ITAM model identifier using Apple's published model list; ITAM does not store it.\n\n_Generated ${date} by itam-dex-mcp (get_itam_mdm_drift). Read-only; nothing was changed in ITAM/DEX or SimpleMDM._\n`;
   csvs.push(csvFrom("itam-only-all.csv", ITAM_COLS, d.itam_only));
   const mdmCols: Col<(typeof d.mdm_only)[number]>[] = ["serial", "name", "model", "status", "lastSeen", "kind"].map((k) => [k, (r: any) => r[k]] as Col<any>);
   csvs.push(csvFrom("simplemdm-only.csv", mdmCols, d.mdm_only));

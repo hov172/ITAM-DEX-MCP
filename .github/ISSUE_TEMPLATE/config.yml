@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security issue
-    url: https://github.com/hov172/itam-mcp/security/advisories/new
+    url: https://github.com/hov172/itam-dex-mcp/security/advisories/new
     about: Report a security vulnerability privately. Do not file a public issue.
   - name: ITAM/DEX API question
     url: https://www.teamdynamix.com

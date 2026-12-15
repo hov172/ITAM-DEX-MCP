@@ -246,7 +246,7 @@ test("fly-setup.sh --help prints exactly the header comment (no script lines)", 
   const sb = sandbox();
   const result = await run("bash", [join(REPO, "scripts/fly-setup.sh"), "--help"], { cwd: sb.work, env: { FAKE_DIR: sb.dir } });
   assert.equal(result.code, 0);
-  assert.match(result.out, /^One-command Fly\.io setup for itam-mcp/);
+  assert.match(result.out, /^One-command Fly\.io setup for itam-dex-mcp/);
   assert.doesNotMatch(result.out, /set -euo|pipefail/);
   assert.match(result.out, /FLY_APP_URL \(the last exists for testing; leave it unset\)\.\s*$/);
 });

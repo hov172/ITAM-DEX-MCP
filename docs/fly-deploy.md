@@ -1,4 +1,4 @@
-# Deploy itam-mcp on Fly.io (or any host)
+# Deploy itam-dex-mcp on Fly.io (or any host)
 
 Run the MCP server as a remote HTTP service so MCP clients can connect over the internet with a bearer token. For the person
 *connecting*, see [fly-connect.md](./fly-connect.md). For the day-to-day checklist, see [operations.md](./operations.md).
@@ -35,7 +35,7 @@ This guide is for deploying **your own copy**; nothing in it points at anyone el
 macOS / Linux (bash):
 
 ```bash
-git clone https://github.com/hov172/itam-mcp.git && cd itam-mcp
+git clone https://github.com/hov172/itam-dex-mcp.git && cd itam-dex-mcp
 export ITAMDEX_BASE_URL=https://itam.example.edu/api/v2    # your own ITAM/DEX API address (it asks if you skip this)
 scripts/fly-setup.sh --app <your-unique-app-name>
 ```
@@ -43,7 +43,7 @@ scripts/fly-setup.sh --app <your-unique-app-name>
 Windows (PowerShell; if scripts are blocked run `Set-ExecutionPolicy -Scope Process Bypass` first):
 
 ```powershell
-git clone https://github.com/hov172/itam-mcp.git; cd itam-mcp
+git clone https://github.com/hov172/itam-dex-mcp.git; cd itam-dex-mcp
 $env:ITAMDEX_BASE_URL = 'https://itam.example.edu/api/v2'   # your own ITAM/DEX API address (it asks if you skip this)
 .\scripts\fly-setup.ps1 -App <your-unique-app-name>
 ```
@@ -394,7 +394,7 @@ curl -s -X POST $URL/mcp \
   -H 'content-type: application/json' \
   -H 'accept: application/json, text/event-stream' \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"t","version":"1"}}}'
-# -> data: {... "serverInfo":{"name":"itam-mcp", ...}}
+# -> data: {... "serverInfo":{"name":"itam-dex-mcp", ...}}
 ```
 
 **Windows (PowerShell):**
@@ -411,7 +411,7 @@ $body = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersio
 (Invoke-WebRequest -Method Post -Uri "$URL/mcp" `
   -Headers @{ Authorization = "Bearer $TOKEN"; Accept = "application/json, text/event-stream" } `
   -ContentType "application/json" -Body $body).Content
-# -> data: {... "serverInfo":{"name":"itam-mcp", ...}}
+# -> data: {... "serverInfo":{"name":"itam-dex-mcp", ...}}
 ```
 
 Then connect a real client and ask "Give me an ITAM assets overview" (see [fly-connect.md](./fly-connect.md)). That confirms the ITAM
@@ -425,11 +425,11 @@ loopback when a proxy sits on the same machine:
 
 ```bash
 V=$(node -p "require('./package.json').version")      # run from the repository root
-docker build --build-arg VERSION=$V -t itam-mcp:$V .
+docker build --build-arg VERSION=$V -t itam-dex-mcp:$V .
 docker run -d --name mcp --restart unless-stopped --env-file .env \
   -e MCP_TRANSPORT=http -e MCP_ADMIN_TOKEN -e MCP_WRITE_AUDIT_DIR=/app/reports/audit_log \
   -v mcp-reports:/app/reports \
-  -p 127.0.0.1:8080:8080 itam-mcp:$V
+  -p 127.0.0.1:8080:8080 itam-dex-mcp:$V
 ```
 
 `MCP_ADMIN_TOKEN` is 32 or more characters; keep it out of `.env` files you commit and out of shell history. The container needs:

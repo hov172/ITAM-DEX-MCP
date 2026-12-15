@@ -237,7 +237,7 @@ export const withHiddenUsernames = (inner: (req: any, extra: any) => Promise<Too
 
 // ─── Server ───────────────────────────────────────────────────────────────────
 export function createServer(): Server {
-  const s = new Server({ name: "itam-mcp", version: PKG_VERSION }, { capabilities: { tools: {} } });
+  const s = new Server({ name: "itam-dex-mcp", version: PKG_VERSION }, { capabilities: { tools: {} } });
 
   s.setRequestHandler(ListToolsRequestSchema, async (_req, extra) => {
     const isRemote = Boolean(extra.authInfo?.clientId);

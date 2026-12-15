@@ -1,4 +1,4 @@
-# Deploy itam-mcp to Fly.io from GitHub (the "online" route).
+# Deploy itam-dex-mcp to Fly.io from GitHub (the "online" route).
 #
 # This is an EXAMPLE, not an active workflow. To use it in YOUR fork:
 #   1. The Fly app must already exist and have its secrets set. Create it once with

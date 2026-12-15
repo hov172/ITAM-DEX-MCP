@@ -58,7 +58,7 @@ the rights the account has; tools it may not use are hidden (`itam_check_permiss
 1. `git pull --ff-only`, then `npm test`.
 2. `fly deploy -a <app> --ha=false --build-arg VERSION=<version>`.
 3. Check `GET /healthz`, then `GET /admin/accounts` to confirm everyone is still listed.
-4. Local Docker: `docker build --build-arg VERSION=<version> -t itam-mcp:<version> -t itam-mcp:latest .`, point your client config at the
+4. Local Docker: `docker build --build-arg VERSION=<version> -t itam-dex-mcp:<version> -t itam-dex-mcp:latest .`, point your client config at the
    new tag, and restart the client.
 
 The Docker base image is pinned by digest (`NODE_IMAGE` in the `Dockerfile`). Refresh it from time to time and rebuild.

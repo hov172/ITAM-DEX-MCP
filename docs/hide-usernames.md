@@ -36,7 +36,7 @@ Fly restarts the app. Move the key into a password manager: Fly never shows a se
 **Docker.**
 
 ```bash
-docker run ... -e MCP_HIDE_USERNAMES=1 -e MCP_HIDE_USERNAMES_KEY="$(cat hide-key.txt)" itam-mcp
+docker run ... -e MCP_HIDE_USERNAMES=1 -e MCP_HIDE_USERNAMES_KEY="$(cat hide-key.txt)" itam-dex-mcp
 ```
 
 **Claude Desktop (local, stdio).** In `claude_desktop_config.json`:
@@ -97,7 +97,7 @@ To make sure the server has learned a person before you read a computer list, ca
 `scripts/reveal-usernames.mjs` runs on **your** computer. It reads a text file with codes, writes a new file with the real names, and prints only a count. **Run it yourself in a terminal, not through Claude**, or the names would be shown to it.
 
 ```bash
-cd itam-mcp
+cd itam-dex-mcp
 npm run build                      # once; the script uses the compiled code in dist/
 MCP_HIDE_USERNAMES_KEY=<the key> node scripts/reveal-usernames.mjs --in ~/Desktop/claude-report.md
 ```
@@ -139,7 +139,7 @@ node scripts/reveal-usernames.mjs --in notes.txt --out ~/Documents/notes-with-na
 docker run --rm \
   -e MCP_HIDE_USERNAMES_KEY \
   -v "$PWD/reports:/app/reports" -v "$PWD:/work" \
-  itam-mcp node scripts/reveal-usernames.mjs --in /work/claude-report.md
+  itam-dex-mcp node scripts/reveal-usernames.mjs --in /work/claude-report.md
 # writes ./claude-report.revealed.md next to your file; prints only a count
 ```
 

@@ -1,6 +1,6 @@
-# Connect to a hosted itam-mcp server
+# Connect to a hosted itam-dex-mcp server
 
-For someone who has been given access to an itam-mcp server (on Fly.io, or any host that runs it in HTTP mode).
+For someone who has been given access to an itam-dex-mcp server (on Fly.io, or any host that runs it in HTTP mode).
 You do **not** need Fly.io, Docker, or an ITAM/DEX login. You only need two things from the server owner:
 
 | You need | Looks like |
@@ -35,7 +35,7 @@ curl -s -X POST https://<app>.fly.dev/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"t","version":"1"}}}'
 ```
 
-You should see `"serverInfo":{"name":"itam-mcp"...}`. A `401 unauthorized` means the token is wrong (repeated wrong
+You should see `"serverInfo":{"name":"itam-dex-mcp"...}`. A `401 unauthorized` means the token is wrong (repeated wrong
 attempts from one address get `429`).
 
 On **Windows**, use PowerShell (not `cmd.exe`):

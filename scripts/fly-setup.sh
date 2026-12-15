@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# One-command Fly.io setup for itam-mcp (remote HTTP mode).
+# One-command Fly.io setup for itam-dex-mcp (remote HTTP mode).
 #
 # Run from the repository root:
-#   scripts/fly-setup.sh --app my-itam-mcp
-#   ITAMDEX_TOKEN=... scripts/fly-setup.sh --app my-itam-mcp --org personal --region iad --yes
+#   scripts/fly-setup.sh --app my-itam-dex-mcp
+#   ITAMDEX_TOKEN=... scripts/fly-setup.sh --app my-itam-dex-mcp --org personal --region iad --yes
 #
 # What it does: checks flyctl and login, validates your ITAM/DEX login, creates the Fly app,
 # generates a bearer token and an admin token, stores them with the login as Fly secrets (via stdin,
@@ -66,7 +66,7 @@ if ! "$FLY" auth whoami >/dev/null 2>&1; then
   fi
 fi
 
-if [[ -z "$APP" && -t 0 ]]; then read -r -p "Fly app name (globally unique, e.g. yourname-itam-mcp): " APP; fi
+if [[ -z "$APP" && -t 0 ]]; then read -r -p "Fly app name (globally unique, e.g. yourname-itam-dex-mcp): " APP; fi
 [[ "$APP" =~ $NAME_PATTERN ]] || die "app name must be 3-30 chars: lowercase letters, digits and dashes, not starting or ending with a dash."
 [[ "$REGION" =~ $REGION_PATTERN ]] || die "region must be a 3-letter code such as iad, lhr or syd (see 'fly platform regions')."
 [[ -n "$ORG" ]] || die "organization slug is empty."

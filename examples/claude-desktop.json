@@ -2,7 +2,7 @@
   "mcpServers": {
     "itam": {
       "command": "node",
-      "args": ["/absolute/path/to/itam-mcp/dist/index.js"],
+      "args": ["/absolute/path/to/itam-dex-mcp/dist/index.js"],
       "env": {
         "ITAMDEX_BASE_URL": "https://itam.example.edu/api/v2",
         "ITAMDEX_USERNAME": "your-readonly-username",

@@ -1,6 +1,6 @@
 # Examples
 
-Sample MCP client configurations for itam-mcp.
+Sample MCP client configurations for itam-dex-mcp.
 
 | File | Purpose |
 |------|---------|
@@ -17,6 +17,6 @@ All examples assume:
 - You know your own ITAM/DEX API address (`ITAMDEX_BASE_URL`, for example `https://itam.example.edu/api/v2`). It is required: the built-in value is a placeholder. The Docker examples read it from `.env` (copy `.env.example`).
 - You have an ITAM/DEX login (a username and password, or an access token). Use a **read-only** account unless you need writes.
 - You replace the placeholder address, credentials and the `/absolute/path/to/` paths before using them.
-- The entry point is `dist/index.js` after `npm run build`. The package is not published to npm, so there is no globally installable `itam-mcp`.
+- The entry point is `dist/index.js` after `npm run build`. The package is not published to npm, so there is no globally installable `itam-dex-mcp`.
 
 Remote (HTTP) clients are covered in [`../docs/fly-connect.md`](../docs/fly-connect.md).

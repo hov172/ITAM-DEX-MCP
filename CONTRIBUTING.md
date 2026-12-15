@@ -1,12 +1,12 @@
 # Contributing
 
-Thanks for your interest in improving itam-mcp.
+Thanks for your interest in improving itam-dex-mcp.
 
 ## Getting set up
 
 ```bash
-git clone https://github.com/hov172/itam-mcp
-cd itam-mcp
+git clone https://github.com/hov172/itam-dex-mcp
+cd itam-dex-mcp
 nvm use          # reads .nvmrc
 npm install
 npm run build

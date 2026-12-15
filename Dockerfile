@@ -19,12 +19,12 @@ FROM ${NODE_IMAGE}
 
 # Override at build time. Recommended: derive from package.json so the example never goes stale:
 #   V=$(node -p "require('./package.json').version")
-#   docker build --build-arg VERSION=$V -t itam-mcp:$V .
+#   docker build --build-arg VERSION=$V -t itam-dex-mcp:$V .
 ARG VERSION=dev
 
-LABEL org.opencontainers.image.title="itam-mcp" \
+LABEL org.opencontainers.image.title="itam-dex-mcp" \
       org.opencontainers.image.description="MCP server for TeamDynamix ITAM/DEX." \
-      org.opencontainers.image.source="https://github.com/hov172/itam-mcp" \
+      org.opencontainers.image.source="https://github.com/hov172/itam-dex-mcp" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.version="${VERSION}"
 
@@ -34,7 +34,7 @@ COPY --from=build --chown=node:node /app/package.json ./package.json
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
 # scripts/reveal-usernames.mjs turns hidden-username codes back into names and runs on demand,
-#   docker run --rm -e MCP_HIDE_USERNAMES_KEY -v "$PWD/reports:/app/reports" -v "$PWD:/work" itam-mcp \
+#   docker run --rm -e MCP_HIDE_USERNAMES_KEY -v "$PWD/reports:/app/reports" -v "$PWD:/work" itam-dex-mcp \
 #     node scripts/reveal-usernames.mjs --in /work/notes.txt
 # so Docker users need no Node install. It finds ../dist and ./reports (the mounted folder) from here.
 # It is the only script in the image: the setup and admin scripts stay out of it.

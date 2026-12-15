@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Register itam-mcp with Claude Code (read-only).
+# Register itam-dex-mcp with Claude Code (read-only).
 # Replace the ITAM/DEX address (required: your own instance), the credentials and the absolute path before running. Use a read-only ITAM/DEX account.
 
 claude mcp add itam \
   -e ITAMDEX_BASE_URL=https://itam.example.edu/api/v2 \
   -e ITAMDEX_USERNAME=YOUR_USERNAME \
   -e ITAMDEX_PASSWORD=YOUR_PASSWORD \
-  -- node /absolute/path/to/itam-mcp/dist/index.js
+  -- node /absolute/path/to/itam-dex-mcp/dist/index.js
 
 # Or sign in with an access token instead of a username and password:
 #   -e ITAMDEX_TOKEN=YOUR_TOKEN

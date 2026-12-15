@@ -8,14 +8,14 @@
         "--rm",
         "-i",
         "--env-file",
-        "/absolute/path/to/itam-mcp/.env",
+        "/absolute/path/to/itam-dex-mcp/.env",
         "-v",
-        "/absolute/path/to/itam-mcp/reports:/app/reports",
+        "/absolute/path/to/itam-dex-mcp/reports:/app/reports",
         "-v",
-        "/absolute/path/to/itam-mcp/audit_log:/app/audit_log",
+        "/absolute/path/to/itam-dex-mcp/audit_log:/app/audit_log",
         "-e",
         "ITAM_ALLOW_WRITES=false",
-        "itam-mcp:0.3.1"
+        "itam-dex-mcp:0.3.1"
       ]
     }
   }

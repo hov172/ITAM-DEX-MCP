@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Manage per-person MCP bearer tokens for a Fly.io deployment of itam-mcp (PowerShell).
+  Manage per-person MCP bearer tokens for a Fly.io deployment of itam-dex-mcp (PowerShell).
 
 .DESCRIPTION
   Fly hides secret values, so the full list of "name:token" pairs is kept in a local registry

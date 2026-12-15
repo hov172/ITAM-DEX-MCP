@@ -5,7 +5,7 @@
 If you discover a security issue in this project, particularly one that could leak the ITAM/DEX login, allow unauthorized changes in ITAM,
 or bypass the `ITAM_ALLOW_WRITES` gate, please report it privately.
 
-**Preferred channel:** open a [GitHub Security Advisory](https://github.com/hov172/itam-mcp/security/advisories/new) on this repository.
+**Preferred channel:** open a [GitHub Security Advisory](https://github.com/hov172/itam-dex-mcp/security/advisories/new) on this repository.
 This keeps the report private until a fix is available.
 
 **Alternative:** DM [@hov172](https://github.com/hov172) on the MacAdmins Slack.

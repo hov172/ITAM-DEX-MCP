@@ -115,9 +115,9 @@ For one person using **Claude Code with Docker**, use the steps below in Bash or
 1. **Build the image.** From an existing checkout, start at `docker build`. For a fresh checkout:
 
    ```bash
-   git clone https://github.com/hov172/itam-mcp.git
-   cd itam-mcp
-   docker build -t itam-mcp .
+   git clone https://github.com/hov172/itam-dex-mcp.git
+   cd itam-dex-mcp
+   docker build -t itam-dex-mcp .
    ```
 
 2. **Set the ITAM login.** In the checkout, prepare the private Docker environment file:
@@ -135,7 +135,7 @@ For one person using **Claude Code with Docker**, use the steps below in Bash or
    mkdir -p reports audit_log
    claude mcp add itam -- docker run --rm -i \
      --env-file "$PWD/.env" -e MCP_TRANSPORT=stdio -e ITAM_ALLOW_WRITES=false \
-     -v "$PWD/reports:/app/reports" -v "$PWD/audit_log:/app/audit_log" itam-mcp
+     -v "$PWD/reports:/app/reports" -v "$PWD/audit_log:/app/audit_log" itam-dex-mcp
    claude mcp list
    ```
 
@@ -169,7 +169,7 @@ docker run -d --name itam-http -p 127.0.0.1:8080:8080 \
   -e MCP_TRANSPORT=http -e MCP_ADMIN_TOKEN -e MCP_CREDENTIAL_STORE=1 \
   -e ITAMDEX_BASE_URL=https://<your-itam-host>/api/v2 \
   -e MCP_PUBLIC_URL=http://127.0.0.1:8080 -e MCP_WRITE_AUDIT_DIR=/app/reports/audit_log \
-  -v itam-reports:/app/reports itam-mcp
+  -v itam-reports:/app/reports itam-dex-mcp
 curl --fail http://127.0.0.1:8080/healthz
 MCP_SERVER_URL=http://127.0.0.1:8080 node scripts/admin-ui.mjs
 ```
@@ -229,8 +229,8 @@ health check. To manage people, tool lists and limits from a browser, run the [a
 ### Option A: from source (recommended)
 
 ```bash
-git clone https://github.com/hov172/itam-mcp
-cd itam-mcp
+git clone https://github.com/hov172/itam-dex-mcp
+cd itam-dex-mcp
 cp .env.example .env && chmod 600 .env
 npm install
 npm run build
@@ -239,19 +239,19 @@ npm run build
 ### Option B: Docker container
 
 ```bash
-git clone https://github.com/hov172/itam-mcp
-cd itam-mcp
+git clone https://github.com/hov172/itam-dex-mcp
+cd itam-dex-mcp
 cp .env.example .env && chmod 600 .env
-docker build -t itam-mcp .
+docker build -t itam-dex-mcp .
 ```
 
 Edit `.env` and set your login before running the container, then:
 
 ```bash
-docker run --rm -i --env-file .env -v "$PWD/reports:/app/reports" -v "$PWD/audit_log:/app/audit_log" itam-mcp
+docker run --rm -i --env-file .env -v "$PWD/reports:/app/reports" -v "$PWD/audit_log:/app/audit_log" itam-dex-mcp
 ```
 
-> The package is not published to npm, so `npm install -g itam-mcp` will not work. Install from source or Docker.
+> The package is not published to npm, so `npm install -g itam-dex-mcp` will not work. Install from source or Docker.
 >
 > **Linux:** the server runs as the unprivileged `node` user (uid 1000). If a folder you mount at `/app/reports` or `/app/audit_log` is owned by
 > someone else, writes fail with permission errors; add `--user "$(id -u):$(id -g)"` to `docker run`, or `chown` the folder. Docker Desktop on macOS and Windows does not need this.
@@ -260,14 +260,14 @@ To bake the version into the image label for `docker inspect`:
 
 ```bash
 V=$(node -p "require('./package.json').version")
-docker build --build-arg VERSION=$V -t itam-mcp:$V .
+docker build --build-arg VERSION=$V -t itam-dex-mcp:$V .
 ```
 
 The `VERSION` build argument defaults to `dev` when omitted. Use `-i` so the MCP server can stay attached to stdio.
 
 ### Upgrading
 
-Source install: `git pull --ff-only`, then `npm install` and `npm run build`. Docker: `docker build --build-arg VERSION=<new> -t itam-mcp:<new> -t itam-mcp:latest .`,
+Source install: `git pull --ff-only`, then `npm install` and `npm run build`. Docker: `docker build --build-arg VERSION=<new> -t itam-dex-mcp:<new> -t itam-dex-mcp:latest .`,
 then point your client config at the new tag and restart the client. Fly: `fly deploy -a <your-app> --ha=false`.
 
 ## Connect a client
@@ -283,7 +283,7 @@ Open `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) o
   "mcpServers": {
     "itam": {
       "command": "node",
-      "args": ["/absolute/path/to/itam-mcp/dist/index.js"],
+      "args": ["/absolute/path/to/itam-dex-mcp/dist/index.js"],
       "env": {
         "ITAMDEX_BASE_URL": "https://<your-itam-host>/api/v2",
         "ITAMDEX_USERNAME": "your-readonly-username",
@@ -304,7 +304,7 @@ Replace `<your-itam-host>` with your ITAM/DEX server's address. Fully quit and r
 claude mcp add itam \
   -e ITAMDEX_BASE_URL=https://<your-itam-host>/api/v2 \
   -e ITAMDEX_USERNAME=your-readonly-username -e ITAMDEX_PASSWORD=your-password \
-  -- node /absolute/path/to/itam-mcp/dist/index.js
+  -- node /absolute/path/to/itam-dex-mcp/dist/index.js
 claude mcp list
 ```
 
@@ -317,7 +317,7 @@ Add to `~/.codex/config.toml` (also in [`examples/codex.toml`](examples/codex.to
 ```toml
 [mcp_servers.itam]
 command = "node"
-args = ["/absolute/path/to/itam-mcp/dist/index.js"]
+args = ["/absolute/path/to/itam-dex-mcp/dist/index.js"]
 
 [mcp_servers.itam.env]
 ITAMDEX_BASE_URL = "https://<your-itam-host>/api/v2"

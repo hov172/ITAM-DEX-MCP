@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Manage per-person MCP bearer tokens for a Fly.io deployment of itam-mcp.
+# Manage per-person MCP bearer tokens for a Fly.io deployment of itam-dex-mcp.
 #
 # Fly hides secret values, so the full list of "name:token" pairs is kept in a local
 # registry file (default reports/fly-users.txt, gitignored, owner-only) and pushed to

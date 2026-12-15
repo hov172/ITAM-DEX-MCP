@@ -54,7 +54,7 @@ body:
   - type: input
     id: package-version
     attributes:
-      label: itam-mcp version or commit SHA
+      label: itam-dex-mcp version or commit SHA
       placeholder: 0.2.0 or 8b3ec2b
     validations:
       required: true

@@ -2,6 +2,7 @@
 
 ## [0.3.1] - 2026-12-14
 
+- Rename: the project, package, image and server are now `itam-dex-mcp` (was `itam-mcp`). Re-add the MCP server if you registered it by that name.
 - Docs: screenshots of the admin page (PIN, people and connect details, ITAM/DEX login, server settings) in `docs/images/`, made from a demo server with made-up people.
 - Fix: `scripts/admin-ui/app.js` had a duplicated block (274 lines) and stray lines from a bad paste, so the script did not parse and the admin page stayed on "Connecting". Removed them and added `test/adminUiSyntax.test.mjs`, which fails if the page script does not parse.
 - Docs: new "What ITAM/DEX is called" section in `docs/itamdex.md` (formerly Sassafras KeyServer, KeyAccess and K2; TeamDynamix acquired Sassafras on 23 April 2025), with matching package keywords and a README link.
@@ -16,7 +17,7 @@
 - **Hide usernames from the AI.** `MCP_HIDE_USERNAMES=1` filters every tool result before it leaves the server: user fields (`UserName`, `FullName`, `PrimaryEmail`, `user`, `owner` and similar) become stable codes such as `user-7f3a09bc` (a keyed hash; set `MCP_HIDE_USERNAMES_KEY` so codes survive restarts), and any name the server has seen is replaced everywhere else in the text. Codes in later arguments are turned back into the real name, so lookups and writes still work. Report files on disk keep the real names. See `docs/hide-usernames.md`.
 - **Admin page:** a **Hide usernames from Claude** card turns it on or off and makes the key (a Fly secret, shown once, never readable again). It is hidden when the page is connected by server address.
 - **Reveal script:** `scripts/reveal-usernames.mjs` turns codes back into names on the operator's computer. It prints only counts, takes names from `user-connections.csv` files under `reports/` plus an optional `--names` list, and writes an owner-only file that is never overwritten.
-- **Docker:** the image now includes `scripts/reveal-usernames.mjs` (the `.dockerignore` lets that one script through), so `docker run --rm -e MCP_HIDE_USERNAMES_KEY -v "$PWD/reports:/app/reports" -v "$PWD:/work" itam-mcp node scripts/reveal-usernames.mjs --in /work/notes.txt` works without a Node install. The setup and admin scripts stay out of the image. A new test pins that.
+- **Docker:** the image now includes `scripts/reveal-usernames.mjs` (the `.dockerignore` lets that one script through), so `docker run --rm -e MCP_HIDE_USERNAMES_KEY -v "$PWD/reports:/app/reports" -v "$PWD:/work" itam-dex-mcp node scripts/reveal-usernames.mjs --in /work/notes.txt` works without a Node install. The setup and admin scripts stay out of the image. A new test pins that.
 
 ## [0.2.3] - 2026-12-13
 

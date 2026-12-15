@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 
 const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-const NAME = "itam-mcp";
+const NAME = "itam-dex-mcp";
 const files = ["README.md", ...readdirSync(new URL("../examples/", import.meta.url)).map(f => `examples/${f}`)];
 
 test("pinned image tags in the README and examples match package.json", () => {

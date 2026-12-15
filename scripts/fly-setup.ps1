@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
-  One-command Fly.io setup for itam-mcp (remote HTTP mode), for Windows PowerShell 5.1+ and PowerShell 7.
+  One-command Fly.io setup for itam-dex-mcp (remote HTTP mode), for Windows PowerShell 5.1+ and PowerShell 7.
 
 .DESCRIPTION
   Run from the repository root:
-    .\scripts\fly-setup.ps1 -App my-itam-mcp
-    $env:ITAMDEX_TOKEN = '...'; .\scripts\fly-setup.ps1 -App my-itam-mcp -Org personal -Region iad -Yes
+    .\scripts\fly-setup.ps1 -App my-itam-dex-mcp
+    $env:ITAMDEX_TOKEN = '...'; .\scripts\fly-setup.ps1 -App my-itam-dex-mcp -Org personal -Region iad -Yes
 
   Checks flyctl and login, validates your ITAM/DEX login, creates the Fly app, generates a bearer
   token and an admin token, stores them with the login as Fly secrets (via stdin, never on a command
@@ -72,7 +72,7 @@ if ($LASTEXITCODE -ne 0) {
   }
 }
 
-if (-not $App -and $Interactive) { $App = Read-Host 'Fly app name (globally unique, e.g. yourname-itam-mcp)' }
+if (-not $App -and $Interactive) { $App = Read-Host 'Fly app name (globally unique, e.g. yourname-itam-dex-mcp)' }
 if ($App -notmatch '^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$') { Fail 'app name must be 3-30 chars: lowercase letters, digits and dashes, not starting or ending with a dash.' }
 if ($Region -notmatch '^[a-z]{3}$') { Fail "region must be a 3-letter code such as iad, lhr or syd (see 'fly platform regions')." }
 if (-not $Org) { Fail 'organization slug is empty.' }

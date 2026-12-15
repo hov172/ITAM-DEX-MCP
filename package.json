@@ -1,11 +1,11 @@
 {
-  "name": "itam-mcp",
+  "name": "itam-dex-mcp",
   "version": "0.3.1",
   "description": "MCP server for TeamDynamix ITAM/DEX: every ITAM operation as a tool, writes gated by dry run, confirm token and audit log.",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "itam-mcp": "dist/index.js"
+    "itam-dex-mcp": "dist/index.js"
   },
   "scripts": {
     "build": "tsc",

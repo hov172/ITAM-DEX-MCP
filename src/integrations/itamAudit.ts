@@ -285,7 +285,7 @@ async function writeAudit(deps: CrossDeps, a: Args) {
   csvs.push(csvFrom("devices-by-category.csv", vc, dv.by_category));
   const apiCols: Col[] = [["Group", (r) => r.group], ["Status", (r) => r.status], ["Records", (r) => r.count ?? ""], ["Reason", (r) => r.reason ?? ""]];
   md += `### ITAM API groups on this server\n\n${mdTable(apiCols, assets.api_groups)}\n`;
-  md += `\n_Generated ${date} by itam-mcp (generate_itam_audit_report). Read-only; nothing was changed in ITAM/DEX._\n`;
+  md += `\n_Generated ${date} by itam-dex-mcp (generate_itam_audit_report). Read-only; nothing was changed in ITAM/DEX._\n`;
   const w = await writeDossier(deps.resolveOutDir, { prefix: "itam-audit", title: "ITAM software audit", footer: "ITAM software audit", markdown: md, csvs, format: a.format });
   return { ...w, installed_products: sw.installed_products, eol_installed: sw.end_of_life_installed.length, compliance: "error" in comp ? comp.error : { under: comp.under_licensed, over: comp.over_licensed } };
 }
@@ -295,7 +295,7 @@ async function exportReport(deps: CrossDeps, a: Args) {
   const data = await reportData(meta, Number(a.max_rows) > 0 ? Number(a.max_rows) : EXPORT_ROWS);
   const cols: Col[] = data.columns.map((c) => [c.name, (r: Row) => r[c.name]] as Col);
   const colDesc: Col<ReportColumn>[] = [["Column", (c) => c.name], ["Description", (c) => c.description]];
-  const md = `# ${meta.name} — ITAM report\n\n${CONFIDENTIAL}Report: **${meta.name}** (${meta.module}) · Category: ${meta.category} · Folder: ${meta.folder} · Author: ${meta.author} · Created: ${meta.created}\n\nPeriod: ${meta.start} to ${meta.stop} (${meta.range}) · Rows: **${data.rows.length}**${data.truncated ? ` of ${data.total_rows}` : ""}\n\n## Data\n\n${mdTable(cols, data.rows)}\n## Columns\n\n${mdTable(colDesc, data.columns.filter((c) => c.description))}\n_Generated ${new Date().toISOString().slice(0, 10)} by itam-mcp (export_itam_report). Read-only._\n`;
+  const md = `# ${meta.name} — ITAM report\n\n${CONFIDENTIAL}Report: **${meta.name}** (${meta.module}) · Category: ${meta.category} · Folder: ${meta.folder} · Author: ${meta.author} · Created: ${meta.created}\n\nPeriod: ${meta.start} to ${meta.stop} (${meta.range}) · Rows: **${data.rows.length}**${data.truncated ? ` of ${data.total_rows}` : ""}\n\n## Data\n\n${mdTable(cols, data.rows)}\n## Columns\n\n${mdTable(colDesc, data.columns.filter((c) => c.description))}\n_Generated ${new Date().toISOString().slice(0, 10)} by itam-dex-mcp (export_itam_report). Read-only._\n`;
   const w = await writeDossier(deps.resolveOutDir, { prefix: "itam-report", title: meta.name, footer: `ITAM report — ${meta.name}`, markdown: md, csvs: [csvFrom("report.csv", cols, data.rows)], format: a.format });
   return { ...w, report: meta.name, rows: data.rows.length, total_rows: data.total_rows };
 }
