@@ -258,6 +258,10 @@ read -rs MCP_ADMIN_TOKEN && export MCP_ADMIN_TOKEN        # paste the admin toke
 FLY_APP=<your-app> node scripts/admin-ui.mjs               # add --no-open to just print the link
 ```
 
+**On Fly, start the page with `FLY_APP` and `MCP_ADMIN_TOKEN` together, and leave `MCP_SERVER_URL` out.** With both set, the people list comes from the server and everything else (the tool lists, limits, storage and logs, and whether the ITAM/DEX login is set) goes through `fly`.
+
+`MCP_SERVER_URL` is for servers that are not on Fly. Used against a Fly app, the page can reach only the server itself, and Fly does not run the saved-credential store (`MCP_CREDENTIAL_STORE`), so the key and ITAM login cards show "Unknown" and the Fly-only cards are hidden.
+
 The terminal prints a one-time link and a 6-digit PIN. Open the link, enter the PIN (three wrong tries burn it), and manage the
 server from the page. It listens on port 47300 by default (`ADMIN_UI_PORT` overrides; if 47300 is busy and you did not set it,
 it uses any free port and says so), and exits after 30 idle minutes by default. The **Idle timeout** card changes that (1 to 240 minutes) and saves the choice in `reports/fly-admin-settings.json`; a saved choice wins over `ADMIN_UI_IDLE_MINUTES`, which sets the starting value until you save one. Run it from the repo root so
