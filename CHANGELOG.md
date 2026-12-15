@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Docs: the quick start has an optional step for hiding usernames from the AI (`MCP_HIDE_USERNAMES` and a generated key).
+
 ## [0.3.1] - 2026-12-14
 
 - Rename: the project, package, image and server are now `itam-dex-mcp` (was `itam-mcp`). Re-add the MCP server if you registered it by that name.

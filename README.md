@@ -141,6 +141,14 @@ For one person using **Claude Code with Docker**, use the steps below in Bash or
 
 4. **Verify the connection and the login separately.** Look for `itam` as connected. Start Claude Code in this checkout and ask it to **run `itam_check_permissions` and show the read-access results**. An `allowed` result confirms a successful read from ITAM. A `denied` result identifies a permission restriction. If every result is unverified, check the API address, credentials and network before relying on the connection. Then try “Give me an ITAM assets overview.”
 
+5. **Optional: hide usernames from the AI.** Turn this on if the AI should not see real usernames, full names or emails. Add the two settings to `.env`; the key is generated for you:
+
+   ```bash
+   printf 'MCP_HIDE_USERNAMES=1\nMCP_HIDE_USERNAMES_KEY=%s\n' "$(openssl rand -hex 32)" >> .env
+   ```
+
+   Keep a copy of the key in a password manager: it keeps each person on the same code (like `user-7f3a09bc`) between runs, and you need it to turn codes back into names later. Start a new Claude Code session so the container restarts with the new settings, then ask for a few users: you should see codes, not names. See [Hiding usernames from the AI](docs/hide-usernames.md) for what is hidden, reports, and the reveal script.
+
 ### Every way to set it up
 
 | You want | Do this |
