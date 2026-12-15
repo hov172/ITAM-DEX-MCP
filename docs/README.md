@@ -2,7 +2,8 @@
 
 | Doc | What it covers |
 |-----|----------------|
-| [`tools.md`](tools.md) | All 186 tools: how they are made, the 14 helper tools, API tools by group, annotations, risk tiers and hiding tools |
+| [`tools.md`](tools.md) | All 186 tools: how they are made, the 14 helper tools, API tools by group, annotations, risk tiers, and choosing which tools to expose (allow and deny lists, examples, starter sets) |
+| [`tool-names.md`](tool-names.md) | Every tool name and whether it reads, writes or saves a file, for the allow and deny lists |
 | [`write-safety.md`](write-safety.md) | Write-safety deep dive: risk tiers, `dry_run`, single-use confirm tokens, the JSONL audit log, settings, Docker persistence |
 | [`itamdex.md`](itamdex.md) | The ITAM/DEX integration: setup, tools, permission awareness, retries and 419, write tiers, SQL guard, regenerating from the spec |
 | [`fly-deploy.md`](fly-deploy.md) | Deploy on Fly.io or Docker: one-command script (bash and PowerShell), manual steps, GitHub Actions, the admin page, accounts, saved credentials, configuration reference |

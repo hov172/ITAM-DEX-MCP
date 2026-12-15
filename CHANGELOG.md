@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Docs: new "Choosing which tools to expose" section in `docs/tools.md` for `ITAM_TOOL_ALLOWLIST` and `ITAM_TOOL_DENYLIST` (how matching works, that the deny list wins, how to check the result, examples and three read-only starter sets), and `docs/tool-names.md` listing all 186 tools. `test/toolNamesDoc.test.mjs` checks the list and every example against the real registry.
 - Docs: the quick start has an optional step for hiding usernames from the AI (`MCP_HIDE_USERNAMES` and a generated key).
 
 ## [0.3.1] - 2026-12-14

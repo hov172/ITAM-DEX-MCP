@@ -88,8 +88,77 @@ All 97 writes go through one gate (details in [`write-safety.md`](write-safety.m
 
 There are no low-tier writes in this server.
 
-## Hiding tools
+## Choosing which tools to expose
 
-`ITAM_TOOL_ALLOWLIST` and `ITAM_TOOL_DENYLIST` take comma-separated names or `*` globs. A tool outside the lists is hidden
-from `tools/list` and refused. The lists apply to everyone who connects to the server. A pattern that matches no tool is
-accepted, and the server logs it at startup.
+By default every tool is offered. Two settings trim the list. Both take comma-separated tool names, and `*` stands for any
+run of characters. The full list of names is in [`tool-names.md`](tool-names.md).
+
+| Setting | Effect |
+|---|---|
+| `ITAM_TOOL_ALLOWLIST` | Only these tools are offered. Empty or unset means all tools. |
+| `ITAM_TOOL_DENYLIST` | These tools are hidden. If a tool is in both lists, **the deny list wins**. |
+
+How it behaves:
+
+- A hidden tool is left out of the tool list, and a call to it is refused with "not exposed by this server".
+- The lists apply to everyone who connects to the server. Giving different people different tools needs a separate server.
+- Names are case-sensitive, and spaces around commas are ignored. `*` is the only wildcard: no regular expressions.
+- A pattern that matches no tool is accepted, not rejected. The server only logs it at startup, so a typo hides every tool you
+  meant to allow. Check the log after you change a list.
+- The lists are read when the server starts. Restart it (for Docker, `docker restart <name>`) after a change.
+- This is separate from the tools your ITAM/DEX login cannot use: those are hidden automatically (see `itam_check_permissions`).
+- Turning writes off does not shorten the tool list in a local (stdio) session: write tools are still listed, and a call is refused.
+  Over HTTP they are left out unless `MCP_HTTP_ALLOW_WRITES=true`. To remove them from the list, use one of these settings.
+
+### Check that it worked
+
+- **Startup log:** when a list hides anything, the server prints `[tool-allowlist] exposing N of 186 tools`, and, if any pattern
+  matched nothing, `patterns matching nothing: ...`.
+- **Admin page:** Server settings shows how many tools are exposed out of the total, and the current allow and deny lists.
+
+### Examples
+
+Set these in `.env`, in your client's `env` block, as `-e` flags for Docker, or in `fly.toml`.
+
+```
+# Hide the raw SQL tools (5 SQL tools plus itam_query): 180 of 186 remain
+ITAM_TOOL_DENYLIST=itam_*sql*,itam_query
+```
+
+```
+# Only the "list" and "get" API tools: 59 tools. Helper tools such as itam_assets_overview are not included.
+ITAM_TOOL_ALLOWLIST=itam_list_*,itam_get_*
+```
+
+```
+# Everything that starts with itam_list_, except the ones about computers: 25 tools
+ITAM_TOOL_ALLOWLIST=itam_list_*
+ITAM_TOOL_DENYLIST=*computer*
+```
+
+### Starter sets
+
+Read-only sets for common jobs. Each one keeps `itam_check_permissions`, so the model can see what the login may read.
+They are starting points: add or remove names to suit your instance.
+
+Computers, devices and users (9 tools):
+
+```
+ITAM_TOOL_ALLOWLIST=itam_list_computers,itam_get_computer,itam_list_devices,itam_get_device,itam_list_users,itam_get_user,itam_assets_overview,itam_user_connections,itam_check_permissions
+```
+
+Software and licenses (7 tools):
+
+```
+ITAM_TOOL_ALLOWLIST=itam_list_products,itam_get_product,itam_list_purchases,itam_get_purchase,itam_software_audit,itam_license_compliance,itam_check_permissions
+```
+
+Saved reports (9 tools):
+
+```
+ITAM_TOOL_ALLOWLIST=itam_list_reports,itam_get_report,itam_check_report,itam_report_catalog,itam_report_data,itam_report_options,export_itam_report,generate_itam_audit_report,itam_check_permissions
+```
+
+List reports by exact name rather than `itam_report_*`: that pattern also matches two write tools
+(`itam_report_modify_template_put` and `itam_report_modify_template_patch`). The examples and starter sets in this section are
+checked by `test/toolNamesDoc.test.mjs`.

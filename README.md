@@ -337,7 +337,7 @@ ITAMDEX_PASSWORD = "your-password"
 
 ## Tools
 
-A tool description starts with the operation and its route (for example `List Computers (GET /computer/items)`); write tools begin with `WRITE` and end with `[risk tier: ...]`. Full catalog: [`docs/tools.md`](docs/tools.md).
+A tool description starts with the operation and its route (for example `List Computers (GET /computer/items)`); write tools begin with `WRITE` and end with `[risk tier: ...]`. Full catalog: [`docs/tools.md`](docs/tools.md); every tool name is in [`docs/tool-names.md`](docs/tool-names.md).
 
 - **Look things up:** `itam_list_computers`, `itam_get_computer`, `itam_list_users`, `itam_list_products`, `itam_list_purchases`, `itam_list_policies`,
   `itam_list_devices` and the rest of the generated `itam_*` tools (172 of the 186 come straight from the ITAM/DEX API).
@@ -349,7 +349,7 @@ A tool description starts with the operation and its route (for example `List Co
   `itam_build_custom_report` to plan a new one (`itam_create_custom_report` saves it, as a gated write).
 - **Permissions:** `itam_check_permissions` shows what the login can read. Tools the login cannot use are hidden.
 
-There are no MCP resources or prompts. To expose only some tools, set `ITAM_TOOL_ALLOWLIST` or `ITAM_TOOL_DENYLIST` (names or `*` globs; they apply to everyone).
+There are no MCP resources or prompts. To expose only some tools, set `ITAM_TOOL_ALLOWLIST` or `ITAM_TOOL_DENYLIST` (names or `*` globs; they apply to everyone). Examples and starter sets are in [Choosing which tools to expose](docs/tools.md#choosing-which-tools-to-expose).
 
 ## Write safety
 
