@@ -25,6 +25,8 @@ The server registers **186 tools**, and **97 of them are writes**. Writes are of
 
 ## What's new
 
+- **0.3.1.** Fixes the admin page, which did not load in 0.3.0 (its script had a duplicated block). Adds admin page screenshots, a note on the older names for ITAM/DEX (Sassafras KeyServer, KeyAccess, K2), and requires `ITAMDEX_BASE_URL` to be set to your own instance.
+
 - **0.3.0.** Hide usernames from the AI (`MCP_HIDE_USERNAMES`), a reveal script that turns the codes back into names on your own computer, and an admin page card to turn it on. See [Hiding usernames from the AI](docs/hide-usernames.md).
 
 - **0.2.3.** ITAM list answers are checked, long `Retry-After` waits are honoured, a 419 on the login check is retried, and Fly setup validates the answer.

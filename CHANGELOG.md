@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.1] - 2026-12-14
 
 - Docs: screenshots of the admin page (PIN, people and connect details, ITAM/DEX login, server settings) in `docs/images/`, made from a demo server with made-up people.
 - Fix: `scripts/admin-ui/app.js` had a duplicated block (274 lines) and stray lines from a bad paste, so the script did not parse and the admin page stayed on "Connecting". Removed them and added `test/adminUiSyntax.test.mjs`, which fails if the page script does not parse.
