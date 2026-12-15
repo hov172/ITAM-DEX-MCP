@@ -25,6 +25,8 @@ The server registers **186 tools**, and **97 of them are writes**. Writes are of
 
 ## What's new
 
+- **0.4.1.** Docs only: the Fly deploy guide now says to start the admin page with `FLY_APP` and `MCP_ADMIN_TOKEN` together on Fly, and why `MCP_SERVER_URL` shows "Unknown" there.
+
 - **0.4.0.** The admin page has an **Idle timeout** card that saves how long it waits before closing itself, and ITAM/DEX logins are hidden under any column or SQL alias an `itam_query` returns. See [Hiding usernames from the AI](docs/hide-usernames.md).
 
 - **0.3.1.** Fixes the admin page, which did not load in 0.3.0 (its script had a duplicated block). Adds admin page screenshots, a note on the older names for ITAM/DEX (Sassafras KeyServer, KeyAccess, K2), and requires `ITAMDEX_BASE_URL` to be set to your own instance.

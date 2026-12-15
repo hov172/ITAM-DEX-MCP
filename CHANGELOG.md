@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.4.1] - 2026-12-15
+
+- Docs only: `docs/fly-deploy.md` now says to start the admin page with `FLY_APP` and `MCP_ADMIN_TOKEN` together on Fly, and why `MCP_SERVER_URL` leaves the key and login cards on "Unknown" there.
+
 ## [0.4.0] - 2026-12-15
 
 - Hide usernames: ITAM/DEX logins no longer reach Claude through `itam_query`. `userID` (KSUsers) and other login labels (`sAMAccountName`, `userPrincipalName`, `loginName`, `lastLoggedOnUser` and more) are now user fields; first and last names become codes in place without sweeping ordinary words; a `DOMAIN\login` also hides the bare login. The server learns the whole ITAM/DEX user list at startup (and every six hours, the first call waits up to 15 seconds), so a login is hidden under any column or SQL alias. `reveal-usernames.mjs --itam` reads the same list to turn those codes back into names.
