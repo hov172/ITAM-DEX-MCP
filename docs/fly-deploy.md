@@ -258,7 +258,7 @@ read -rs MCP_ADMIN_TOKEN && export MCP_ADMIN_TOKEN        # paste the admin toke
 FLY_APP=<your-app> node scripts/admin-ui.mjs               # add --no-open to just print the link
 ```
 
-**On Fly, start the page with `FLY_APP` and `MCP_ADMIN_TOKEN` together, and leave `MCP_SERVER_URL` out.** With both set, the people list comes from the server and everything else (the tool lists, limits, storage and logs, and whether the ITAM/DEX login is set) goes through `fly`.
+**On Fly, start the page with `FLY_APP` and `MCP_ADMIN_TOKEN` together, and leave `MCP_SERVER_URL` out.** With both set, the people list comes from the server and everything else (the tool lists, limits, storage and logs, and whether the ITAM/DEX login is set) goes through `fly`. The top bar also shows the server's version, read from the server with `MCP_ADMIN_TOKEN`.
 
 `MCP_SERVER_URL` is for servers that are not on Fly. Used against a Fly app, the page can reach only the server itself, and Fly does not run the saved-credential store (`MCP_CREDENTIAL_STORE`), so the key and ITAM login cards show "Unknown" and the Fly-only cards are hidden.
 

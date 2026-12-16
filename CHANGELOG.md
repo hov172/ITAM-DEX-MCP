@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- **Admin page:** the top bar shows the server's version (for example `v0.49.2`), read from the server with `MCP_ADMIN_TOKEN`. It is left out when the server does not report one, and only a value that looks like a version is shown.
+
 ## [0.4.1] - 2026-12-15
 
 - Docs only: `docs/fly-deploy.md` now says to start the admin page with `FLY_APP` and `MCP_ADMIN_TOKEN` together on Fly, and why `MCP_SERVER_URL` leaves the key and login cards on "Unknown" there.
