@@ -533,7 +533,7 @@ step 6 (both restart the app). Plain settings live in the `[env]` block of `fly.
 | `MCP_REPORTS_KEEP_LATEST` | secret | Always keep this many newest runs of each kind (1 to 100, default 3). Set from the admin page. |
 | `MCP_HIDE_USERNAMES` | secret | `1` hides usernames from the AI (codes like `user-7f3a09bc` instead of names). Editable on the admin page. See [`hide-usernames.md`](hide-usernames.md). |
 | `MCP_HIDE_USERNAMES_KEY` | secret | The key the codes are built from. Set a fixed long random value so codes survive restarts. Write-only on the admin page: shown once when made. |
-| `MCP_HIDE_USERNAMES_FILES` | secret | `1` also writes codes, not names, into new report files (PDF and Word copies are removed). Needs `MCP_HIDE_USERNAMES`. Set it with the card's **Report files** switch. |
+| `MCP_HIDE_USERNAMES_FILES` | secret | `1` also writes codes, not names, in the username and full-name columns of new report files (PDF and Word copies are removed). Needs `MCP_HIDE_USERNAMES`. Set it with the card's **Report files** switch. |
 | `MCP_REPORTS_MIN_FREE_MB` | `fly.toml` or secret | Reserved free-space threshold (default 100 MB). The report handlers do not currently enforce it. |
 | `MCP_ARCHIVE_MAX_MB` | `fly.toml` or secret | Skip the `.tar.gz` archive for folders larger than this. Default 100. |
 | `MCP_REPORTS_DIR` | testing | Overrides the reports folder. Leave unset; on Fly it is `/app/reports`, the volume. |

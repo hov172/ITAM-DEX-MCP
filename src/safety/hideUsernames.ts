@@ -40,8 +40,14 @@ export const hideUsernamesEnabled = (): boolean => /^(1|true|on|yes)$/i.test(pro
 
 const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** True for a column or key that holds a person (a username, full name, email, or a part of a name). */
+export const isUserColumn = (header: string): boolean => {
+  const key = normalizeKey(header);
+  return HIDDEN_KEYS.has(key) || NAME_PART_KEYS.has(key);
+};
+
 /** Split one CSV line into cells, honouring double quotes. */
-function csvCells(line: string): string[] {
+export function csvCells(line: string): string[] {
   const cells: string[] = [];
   let cell = "";
   let quoted = false;
@@ -65,6 +71,8 @@ export interface UsernameHider {
   learnPeople(records: unknown[]): number;
   /** Every real name learned so far (first spelling seen). */
   names(): string[];
+  /** The stable code for one name, remembered so it can be revealed later. */
+  codeName(raw: string): string;
 }
 
 export function createUsernameHider(key: string | Buffer = randomBytes(32)): UsernameHider {
@@ -191,6 +199,7 @@ export function createUsernameHider(key: string | Buffer = randomBytes(32)): Use
       lastScanStart = before;
     },
     names: () => [...original.values()],
+    codeName: codePart,
     learnPeople(records) {
       const before = known.size;
       for (const r of records) learnPerson(r);
