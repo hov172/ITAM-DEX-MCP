@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.6.7] - 2026-12-16
 
 - **Fixed (hide usernames):** report files that cannot be coded by column are no longer passed through as they are. TSV files are coded by column, a list of names under a user key in JSON is coded, and `.txt`, `.log`, `.xml`, `.plist`, `.yaml`, `.mobileconfig` and JSON that does not parse have every learned name replaced by its code.
 - **Fixed (hide usernames):** names are saved to the private names file before any report file is rewritten, so a failed save no longer loses the real names.
