@@ -16,7 +16,7 @@ import { AccountStore, ACCOUNTS_FILE_NAME, adoptLegacyTokens } from "./accountSt
 import { CredentialStore } from "./credentialStore.js";
 import { startHttpServer, parseTokens, limitFromEnv, DEFAULT_RATE_LIMIT_PER_MIN, DEFAULT_AUTH_FAIL_PER_MIN } from "./httpTransport.js";
 import { confineToReports, describeOutput, pruneReports, retentionFromEnv, reportsRoot } from "./reportFiles.js";
-import { codeReportFolder, hideFilesEnabled } from "./safety/codeReportFiles.js";
+import { codeReportFolder, hideFilesEnabled, linksAllowed } from "./safety/codeReportFiles.js";
 import { ITAM_CROSS_TOOLS, itamCrossHandler } from "./integrations/itamCross.js";
 import { ITAM_AUDIT_TOOLS, ITAM_AUDIT_WRITE_TIERS, itamAuditHandler } from "./integrations/itamAudit.js";
 import { ITAMDEX_ENABLED, ITAMDEX_TOOLS, ITAMDEX_WRITE_TIERS, itamHandler, itamPlan, itamToolVisible, probeItamPermissions } from "./integrations/itamdex.js";
@@ -154,7 +154,7 @@ async function withFiles(name: string, result: unknown, caller: string | undefin
   try { if (hideFilesEnabled()) coded = codeReportFolder(confineToReports(dir), reportsRoot(), sharedHider()); }
   catch (error) { return { ...(result as object), output_error: error instanceof Error ? error.message : String(error) }; }
   if (!caller) return coded ? { ...(result as object), usernames_coded_in_files: coded } : result;
-  try { return { ...(result as object), ...(coded ? { usernames_coded_in_files: coded } : {}), ...(await describeOutput(dir, { remote: true })) }; }
+  try { return { ...(result as object), ...(coded ? { usernames_coded_in_files: coded } : {}), ...(await describeOutput(dir, { remote: true, links: linksAllowed() })) }; }
   catch (error) { return { ...(result as object), output_error: error instanceof Error ? error.message : String(error) }; }
 }
 
@@ -224,14 +224,24 @@ async function callTool(name: string, args: Args, caller: string | undefined) {
 // When MCP_HIDE_USERNAMES is on, codes in the caller's arguments become real names again, and every
 // result (text or JSON, errors included) is filtered before it leaves the server. See safety/hideUsernames.ts.
 type ToolResult = { content: Array<{ type: "text"; text: string }>; isError?: boolean };
+// Error text is free prose, so a learned name inside it is swept out too (the column and key coding does not reach it).
+const ERROR_FIELDS = new Set(["error", "message", "stderr", "stdout", "output_error", "warning", "warnings"]);
+const sweepAll = (v: unknown, sweep: (t: string) => string): unknown =>
+  typeof v === "string" ? sweep(v) : Array.isArray(v) ? v.map((x) => sweepAll(x, sweep))
+  : v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, x]) => [k, sweepAll(x, sweep)])) : v;
+const sweepErrorFields = (v: unknown, sweep: (t: string) => string): unknown =>
+  Array.isArray(v) ? v.map((x) => sweepErrorFields(x, sweep))
+  : v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, x]) =>
+    [k, ERROR_FIELDS.has(k) ? sweepAll(x, sweep) : sweepErrorFields(x, sweep)])) : v;
 function filterUsernames(result: ToolResult): ToolResult {
   const hider = sharedHider();
   hider.learnFromReports(reportsRoot());
   const filtered = result.content.map((part) => {
     if (part.type !== "text") return part;
     let parsed: unknown;
-    try { parsed = JSON.parse(part.text); } catch { return { ...part, text: hider.redactText(part.text) }; }
-    return { ...part, text: JSON.stringify(hider.redact(parsed)) };
+    try { parsed = JSON.parse(part.text); } catch { return { ...part, text: result.isError ? hider.sweep(hider.redactText(part.text)) : hider.redactText(part.text) }; }
+    const redacted = hider.redact(parsed);
+    return { ...part, text: JSON.stringify(result.isError ? sweepAll(redacted, hider.sweep) : sweepErrorFields(redacted, hider.sweep)) };
   });
   return { ...result, content: filtered };
 }
@@ -262,7 +272,13 @@ export const withHiddenUsernames = (inner: (req: any, extra: any) => Promise<Too
   if (!hideUsernamesEnabled()) return inner(req, extra);
   // Wait for the user list (bounded), so the first results after a start are covered too.
   await Promise.race([loadItamPeople(), new Promise<void>((done) => setTimeout(done, ITAM_PEOPLE_WAIT_MS).unref())]);
-  const restored = { ...req, params: { ...req.params, arguments: sharedHider().restore(req.params.arguments ?? {}) } };
+  const restoredArgs = sharedHider().restore(req.params.arguments ?? {});
+  // A code this server never issued (for example from before a restart) must not reach ITAM/DEX as if it were a name.
+  const stray = WRITE_TOOLS.has(req.params.name) ? sharedHider().unresolved(restoredArgs) : undefined;
+  if (stray) {
+    return { content: [{ type: "text", text: `Error: "${stray}" is a username code this server did not issue (codes change when the server restarts without MCP_HIDE_USERNAMES_KEY). List the people again and use a code from the new result. Nothing was changed.` }], isError: true };
+  }
+  const restored = { ...req, params: { ...req.params, arguments: restoredArgs } };
   return filterUsernames(await inner(restored, extra));
 };
 

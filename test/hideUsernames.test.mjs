@@ -84,7 +84,8 @@ test("wrapper hides names in results, errors and plain text, and restores codes 
 
     const err = await call("itam_get_computer", {}, async () => ({ content: [{ type: "text", text: "Error: no device for wanderson" }], isError: true }));
     assert.equal(err.isError, true);
-    assert.match(asText(err), /wanderson/, "free text such as an error message is left alone");
+    assert.doesNotMatch(asText(err), /wanderson/, "a learned name in an error message is coded");
+    assert.match(asText(err), /^Error: no device for user-[0-9a-f]{8}$/, "the rest of the error is left as it was");
 
   } finally { delete process.env.MCP_HIDE_USERNAMES; }
 });
