@@ -15,7 +15,7 @@
         "/absolute/path/to/itam-dex-mcp/audit_log:/app/audit_log",
         "-e",
         "ITAM_ALLOW_WRITES=false",
-        "itam-dex-mcp:0.6.0"
+        "itam-dex-mcp:0.6.1"
       ]
     }
   }
