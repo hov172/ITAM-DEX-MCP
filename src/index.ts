@@ -15,7 +15,8 @@ import { fileURLToPath } from "node:url";
 import { AccountStore, ACCOUNTS_FILE_NAME, adoptLegacyTokens } from "./accountStore.js";
 import { CredentialStore } from "./credentialStore.js";
 import { startHttpServer, parseTokens, limitFromEnv, DEFAULT_RATE_LIMIT_PER_MIN, DEFAULT_AUTH_FAIL_PER_MIN } from "./httpTransport.js";
-import { describeOutput, pruneReports, retentionFromEnv, reportsRoot } from "./reportFiles.js";
+import { confineToReports, describeOutput, pruneReports, retentionFromEnv, reportsRoot } from "./reportFiles.js";
+import { codeReportFolder, hideFilesEnabled } from "./safety/codeReportFiles.js";
 import { ITAM_CROSS_TOOLS, itamCrossHandler } from "./integrations/itamCross.js";
 import { ITAM_AUDIT_TOOLS, ITAM_AUDIT_WRITE_TIERS, itamAuditHandler } from "./integrations/itamAudit.js";
 import { ITAMDEX_ENABLED, ITAMDEX_TOOLS, ITAMDEX_WRITE_TIERS, itamHandler, itamPlan, itamToolVisible, probeItamPermissions } from "./integrations/itamdex.js";
@@ -147,8 +148,13 @@ const auditWrite = (partial: Omit<AuditEntry, "ts" | "event_id">): boolean =>
 /** For the two tools that write report files: remote callers also get names, sizes and signed download links. */
 async function withFiles(name: string, result: unknown, caller: string | undefined): Promise<unknown> {
   const dir = (result as { outDir?: unknown } | null)?.outDir;
-  if (!caller || !FILE_WRITERS.has(name) || typeof dir !== "string") return result;
-  try { return { ...(result as object), ...(await describeOutput(dir, { remote: true })) }; }
+  if (!FILE_WRITERS.has(name) || typeof dir !== "string") return result;
+  // MCP_HIDE_USERNAMES_FILES: code the files before anything lists, links or zips them. If it fails, nothing is listed.
+  let coded: unknown;
+  try { if (hideFilesEnabled()) coded = codeReportFolder(confineToReports(dir), reportsRoot(), sharedHider()); }
+  catch (error) { return { ...(result as object), output_error: error instanceof Error ? error.message : String(error) }; }
+  if (!caller) return coded ? { ...(result as object), usernames_coded_in_files: coded } : result;
+  try { return { ...(result as object), ...(coded ? { usernames_coded_in_files: coded } : {}), ...(await describeOutput(dir, { remote: true })) }; }
   catch (error) { return { ...(result as object), output_error: error instanceof Error ? error.message : String(error) }; }
 }
 

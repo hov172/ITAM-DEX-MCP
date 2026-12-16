@@ -401,6 +401,7 @@ The server reads only real environment variables. [`.env.example`](.env.example)
 | `MCP_HTTP_AUTH_FAIL_LIMIT` | `10` | Wrong-token attempts per minute per address, `0` = off. |
 | `MCP_HIDE_USERNAMES` | unset | `1` hides usernames from the AI: user fields become codes like `user-7f3a09bc`. See [`docs/hide-usernames.md`](docs/hide-usernames.md). |
 | `MCP_HIDE_USERNAMES_KEY` | random per start | Any long random string the codes are built from. Set it so the same person keeps the same code after a restart. |
+| `MCP_HIDE_USERNAMES_FILES` | off | `1` also writes codes, not names, into report files the server builds; PDF and Word copies are removed. Needs `MCP_HIDE_USERNAMES`. See [`docs/hide-usernames.md`](docs/hide-usernames.md). |
 | `MCP_REPORTS_DIR` | `reports/` | Where the report tools write. On Fly it is the volume. |
 | `MCP_REPORTS_MAX_AGE_DAYS` | `0` (off) | Delete report run folders older than this many days. |
 | `MCP_REPORTS_KEEP_LATEST` | `3` | Always keep this many newest runs of each kind. |

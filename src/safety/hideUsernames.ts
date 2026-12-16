@@ -12,6 +12,8 @@ import { join } from "node:path";
 const MIN_NAME_LENGTH = 3;
 const SCAN_INTERVAL_MS = 5000;
 const SCAN_MAX_DEPTH = 4;
+// Real names saved when report files are coded (MCP_HIDE_USERNAMES_FILES), one per line, so codes can be revealed later.
+export const NAMES_FILE = "hidden-names.txt";
 const CODE_PATTERN = /\buser-[0-9a-f]{8}\b/g;
 
 const normalizeKey = (key: string): string => key.toLowerCase().replace(/[_\-\s]/g, "");
@@ -61,6 +63,8 @@ export interface UsernameHider {
   learnFromReports(root: string): void;
   /** Learn the people in records from a user directory (for example ITAM/DEX's user list). Returns how many names were new. */
   learnPeople(records: unknown[]): number;
+  /** Every real name learned so far (first spelling seen). */
+  names(): string[];
 }
 
 export function createUsernameHider(key: string | Buffer = randomBytes(32)): UsernameHider {
@@ -76,7 +80,7 @@ export function createUsernameHider(key: string | Buffer = randomBytes(32)): Use
   function learn(raw: string): void {
     const name = raw.trim();
     const lower = name.toLowerCase();
-    if (name.length < MIN_NAME_LENGTH || known.has(lower)) return;
+    if (name.length < MIN_NAME_LENGTH || known.has(lower) || /^user-[0-9a-f]{8}$/.test(lower)) return; // a code is never a name
     const code = codeFor(lower);
     known.set(lower, code);
     if (!original.has(code)) original.set(code, name);
@@ -161,9 +165,12 @@ export function createUsernameHider(key: string | Buffer = randomBytes(32)): Use
     for (const e of entries) {
       const path = join(dir, e.name);
       if (e.isDirectory()) { scan(path, depth + 1); continue; }
-      if (e.name !== "user-connections.csv") continue;
+      const isNames = e.name === NAMES_FILE;
+      if (!isNames && e.name !== "user-connections.csv") continue;
       try {
-        if (statSync(path).mtimeMs > lastScanStart) learnCsv(readFileSync(path, "utf8"));
+        if (statSync(path).mtimeMs <= lastScanStart) continue;
+        const text = readFileSync(path, "utf8");
+        if (isNames) text.split(/\r?\n/).forEach(learn); else learnCsv(text);
       } catch { /* unreadable file: skip */ }
     }
   }
@@ -183,6 +190,7 @@ export function createUsernameHider(key: string | Buffer = randomBytes(32)): Use
       scan(root, 0);
       lastScanStart = before;
     },
+    names: () => [...original.values()],
     learnPeople(records) {
       const before = known.size;
       for (const r of records) learnPerson(r);
