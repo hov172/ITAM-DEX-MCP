@@ -25,6 +25,7 @@ The server registers **186 tools**, and **97 of them are writes**. Writes are of
 
 ## What's new
 
+- **0.6.5.** Hide usernames now codes only user fields and user columns; device names and other text are left as they are. See [hide-usernames](docs/hide-usernames.md).
 - **0.6.4.** Device names are also left readable inside report text, not only in device fields. See [hide-usernames](docs/hide-usernames.md).
 - **0.6.3.** A device's own name is no longer hidden, even when it holds a person's name. See [hide-usernames](docs/hide-usernames.md).
 - **0.6.2.** Coded report files now change only the username and full-name columns; device names and other text stay as they are. See [hide-usernames](docs/hide-usernames.md).
