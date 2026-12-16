@@ -25,6 +25,7 @@ The server registers **186 tools**, and **97 of them are writes**. Writes are of
 
 ## What's new
 
+- **0.6.0.** Opt-in coded report files: `MCP_HIDE_USERNAMES_FILES=1` writes codes instead of names into new reports' text files, with an admin page switch. See [hide-usernames](docs/hide-usernames.md).
 - **0.5.0.** The admin page shows the server's version in the top bar, read from the server with `MCP_ADMIN_TOKEN`.
 
 - **0.4.1.** Docs only: the Fly deploy guide now says to start the admin page with `FLY_APP` and `MCP_ADMIN_TOKEN` together on Fly, and why `MCP_SERVER_URL` shows "Unknown" there.
