@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- **Changed (hide usernames):** a device's own name (`name` on a device record, `device_name`, `computer_name`, `hostname`) is no longer coded, even when it holds a person's name. Username and full-name fields on the device are still coded. Names in free text, logs and report text are still swept.
+
 ## [0.6.2] - 2026-12-16
 
 - **Changed (coded report files):** only the username and full-name columns (and email, login and name-part columns) are coded, in CSV, Markdown and HTML tables and JSON keys. Device names, app names and other text stay as they are, so ordinary words that match an account name are no longer coded in the files.
