@@ -25,6 +25,8 @@ The server registers **186 tools**, and **97 of them are writes**. Writes are of
 
 ## What's new
 
+- **0.5.0.** The admin page shows the server's version in the top bar, read from the server with `MCP_ADMIN_TOKEN`.
+
 - **0.4.1.** Docs only: the Fly deploy guide now says to start the admin page with `FLY_APP` and `MCP_ADMIN_TOKEN` together on Fly, and why `MCP_SERVER_URL` shows "Unknown" there.
 
 - **0.4.0.** The admin page has an **Idle timeout** card that saves how long it waits before closing itself, and ITAM/DEX logins are hidden under any column or SQL alias an `itam_query` returns. See [Hiding usernames from the AI](docs/hide-usernames.md).
