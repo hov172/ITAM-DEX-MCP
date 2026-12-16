@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- **Fixed (hide usernames):** a CSV cell that spans several lines (a quoted cell with a line break) no longer shifts the coded column, so a username next to one is coded. CSV is now read record by record, and cells that are not coded are written back unchanged.
+
 ## [0.6.5] - 2026-12-16
 
 - **Changed (hide usernames):** only user fields and user columns are coded now (username, login, email, full name, owner and so on; JSON keys and CSV, Markdown and HTML table columns). Device names, app and group names, log lines and other text are no longer swept for learned names. A username in free text or in an unusual column such as an SQL alias is not hidden.

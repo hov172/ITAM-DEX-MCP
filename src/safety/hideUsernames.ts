@@ -9,7 +9,7 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { codeFields } from "./codeFields.js";
+import { codeFields, csvRecords, csvValue } from "./codeFields.js";
 
 const MIN_NAME_LENGTH = 3;
 const SCAN_INTERVAL_MS = 5000;
@@ -120,13 +120,9 @@ export function createUsernameHider(key: string | Buffer = randomBytes(32)): Use
   }
 
   function learnCsv(text: string): void {
-    const lines = text.split(/\r?\n/);
-    const columns = csvCells(lines[0] ?? "").flatMap((h, i) => (HIDDEN_KEYS.has(normalizeKey(h)) ? [i] : []));
-    if (columns.length === 0) return;
-    for (const line of lines.slice(1)) {
-      const cells = csvCells(line);
-      for (const i of columns) if (cells[i]) learn(cells[i]);
-    }
+    const records = csvRecords(text);
+    const columns = (records[0]?.cells ?? []).flatMap((h, i) => (HIDDEN_KEYS.has(normalizeKey(csvValue(h))) ? [i] : []));
+    for (const { cells } of records.slice(1)) for (const i of columns) if (cells[i]) learn(csvValue(cells[i]));
   }
 
   const mapStrings = (value: unknown, fn: (s: string) => string): unknown => {
