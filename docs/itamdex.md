@@ -120,7 +120,7 @@ are read-only unless `MCP_HTTP_ALLOW_WRITES=true`.
 
 ## Hiding user names
 
-With `MCP_HIDE_USERNAMES=1`, ITAM results are filtered before they reach the assistant: the `user` field of a computer or connection, `computer_username`, `primary_email`, `alert_email`, `username`, `full_name`, `email` and `owner` become codes like `user-7f3a09bc`, and a name the server has seen is replaced everywhere else in the text. The ITAM audit's `user-connections.csv` is learned automatically. Details, the key and the reveal script: [`hide-usernames.md`](hide-usernames.md).
+With `MCP_HIDE_USERNAMES=1`, ITAM results are filtered before they reach the assistant: the `user` field of a computer or connection, `computer_username`, `primary_email`, `alert_email`, `username`, `full_name`, `email` and `owner` become codes like `user-7f3a09bc`, and nothing else is changed: computer names and other text stay as they are. The ITAM audit's `user-connections.csv` is learned automatically. Details, the key and the reveal script: [`hide-usernames.md`](hide-usernames.md).
 
 ## SQL
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- **Changed (hide usernames):** only user fields and user columns are coded now (username, login, email, full name, owner and so on; JSON keys and CSV, Markdown and HTML table columns). Device names, app and group names, log lines and other text are no longer swept for learned names. A username in free text or in an unusual column such as an SQL alias is not hidden.
+- **Removed:** the startup load of device names (no longer needed).
+
 ## [0.6.4] - 2026-12-16
 
 - **Changed (hide usernames):** device names are also left readable inside report text and other text, not only in device fields. A device named exactly like a known username is still coded.

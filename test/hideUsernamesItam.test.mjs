@@ -38,17 +38,18 @@ process.env.MCP_HIDE_USERNAMES_KEY = "k".repeat(32);
 const { withHiddenUsernames } = await import("../dist/index.js");
 const call = (name, inner) => withHiddenUsernames(inner)({ params: { name, arguments: {} } }, {});
 
-test("an SQL alias the filter does not know is hidden on the first call", async () => {
-  const rows = [{ "Admin Account": "adm_kpatel", Who: "Kiran Patel", Domain: "ADMIN" }];
+test("an SQL login column is coded, and an alias column is left alone", async () => {
+  const rows = [{ userID: "adm_kpatel", "Admin Account": "adm_kpatel", Domain: "ADMIN" }];
   const r = await call("itam_query", async () => ({ content: [{ type: "text", text: JSON.stringify({ rows }) }] }));
-  const text = r.content[0].text;
-  assert.doesNotMatch(text, /adm_kpatel|Kiran Patel/);
-  assert.match(text, /"Domain":"ADMIN"/, "the domain is not a person");
+  const row = JSON.parse(r.content[0].text).rows[0];
+  assert.match(row.userID, /^user-[0-9a-f]{8}$/);
+  assert.equal(row["Admin Account"], "adm_kpatel", "only user fields are coded");
+  assert.equal(row.Domain, "ADMIN");
 });
 
 test("the user list is loaded once, not on every call", async () => {
-  await call("itam_query", async () => ({ content: [{ type: "text", text: '{"rows":[{"x":"stu_lee"}]}' }] }));
-  const r = await call("itam_query", async () => ({ content: [{ type: "text", text: '{"rows":[{"x":"stu_lee"}]}' }] }));
+  await call("itam_query", async () => ({ content: [{ type: "text", text: '{"rows":[{"userID":"stu_lee"}]}' }] }));
+  const r = await call("itam_query", async () => ({ content: [{ type: "text", text: '{"rows":[{"userID":"stu_lee"}]}' }] }));
   assert.doesNotMatch(r.content[0].text, /stu_lee/);
   assert.equal(userListCalls, 1);
 });

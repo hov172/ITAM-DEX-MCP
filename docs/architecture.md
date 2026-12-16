@@ -27,7 +27,7 @@ MCP client --HTTP /mcp--> src/httpTransport.ts --+          |
 | Saved credentials | `src/credentialStore.ts`, `credentialPreload.ts`, `credentialCheck.ts` | Opt-in encrypted file `reports/.credentials.enc` that the admin page (by server address) fills. `credentialPreload.ts` is the first import of `index.ts`, so the saved login is in the environment before the ITAM client reads it. |
 | Admin page | `scripts/admin-ui.mjs`, `scripts/admin-ui/` | A local page on `127.0.0.1` (PIN and one-time link). It uses the server's `/admin/*` endpoints when `MCP_ADMIN_TOKEN` is set, and local files plus the `fly` command otherwise. |
 | Setup scripts | `scripts/fly-setup.sh`, `.ps1`, `fly-users.sh`, `.ps1` | One-command Fly setup, and the older token registry. |
-| Hide usernames | `src/safety/hideUsernames.ts`, wrapped around the tool-call handler in `src/index.ts`; `scripts/reveal-usernames.mjs` | Replaces usernames in every tool result with stable codes (keyed hash) and learned names everywhere in the text; turns codes in arguments back into names. The reveal script runs on the operator's computer. See [`hide-usernames.md`](hide-usernames.md). |
+| Hide usernames | `src/safety/hideUsernames.ts`, wrapped around the tool-call handler in `src/index.ts`; `scripts/reveal-usernames.mjs` | Replaces usernames in every tool result with stable codes (keyed hash) and nothing else (device names and other text are left as they are); turns codes in arguments back into names. The reveal script runs on the operator's computer. See [`hide-usernames.md`](hide-usernames.md). |
 
 ## Where state lives
 

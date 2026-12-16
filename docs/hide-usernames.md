@@ -1,6 +1,6 @@
 # Hiding usernames from the AI
 
-`MCP_HIDE_USERNAMES=1` keeps people's names away from Claude (or any other AI client). The server filters every tool result before it leaves: user fields become stable codes such as `user-7f3a09bc`, and any name the server has seen is replaced everywhere else in the text too. Your own copies of reports keep the real names, and a small script turns codes back into names on your computer.
+`MCP_HIDE_USERNAMES=1` keeps people's names away from Claude (or any other AI client). The server filters every tool result before it leaves: user fields become stable codes such as `user-7f3a09bc`, and nothing else is changed: device names, app and group names and free text stay as they are. Your own copies of reports keep the real names, and a small script turns codes back into names on your computer.
 
 It applies to every ITAM/DEX tool. It is off unless you turn it on.
 
@@ -70,16 +70,16 @@ After (what Claude receives):
 
 **First and last names** (`first_name`, `last_name`, `given_name`, `surname`, `user_first_name`, `user_last_name`) become codes where they stand, but are not searched for anywhere else, so a first name such as "Will" or "May" does not turn ordinary words into codes. "First Last" together is.
 
-**The ITAM/DEX user list is learned at startup.** The server reads its user list (`itam_list_users`) when it starts and every six hours, and the first tool call waits for it (up to 15 seconds). A login is then hidden in any column or SQL alias `itam_query` returns (`SELECT userID AS "Admin Account"`), and inside computer names, not only under the field names above. The log says how many names it learned, never which. Numbers and IDs in that list are not treated as names, and neither are domains or divisions.
+**The ITAM/DEX user list is learned at startup.** The server reads its user list (`itam_list_users`) when it starts and every six hours, and the first tool call waits for it (up to 15 seconds). A code in your request then turns back into the right login even after a restart. It does not widen what is hidden: only user fields are coded. The log says how many names it learned, never which. Numbers and IDs in that list are not treated as names, and neither are domains or divisions.
 
-**A second pass hides learned names everywhere else.** Once a name has appeared in a user field, it is replaced wherever it shows up in any later result: computer names, error messages, report text.
+**Only user fields are coded.** A name in any other field, in a log line, an error message, a device name or an app or group name is left as it is. Tables inside report text (Markdown, CSV and HTML) are coded by column: only a column named like a user field (`username`, `full_name`, `email`, `owner` and so on) changes.
 
 ```text
-Before: "Jane Smith's MacBook last seen; login by jsmith at 9am"
-After:  "user-c41e5d02's MacBook last seen; login by user-7f3a09bc at 9am"
+Before: | device | owner |  ->  | Jane Smith's MacBook | jsmith |
+After:  | device | owner |  ->  | Jane Smith's MacBook | user-7f3a09bc |
 ```
 
-A longer word that merely contains a name is left alone (`jsmithson` stays). Names shorter than three characters are not learned, so ordinary words survive. An email also hides its part before the `@`.
+A value shorter than three characters is left alone, so ordinary words survive.
 
 **Counting still works.** Because a code is stable, Claude can say "`user-7f3a09bc` has three computers" or "these two computers share a user".
 
@@ -89,15 +89,14 @@ A longer word that merely contains a name is left alone (`jsmithson` stays). Nam
 
 - **Reports the server builds** (`generate_itam_audit_report`, `export_itam_report`, the drift and assets reports) keep the real names in their files, for example `user-connections.csv` in an `itam-audit-<date>` folder. Only what is sent back to Claude is filtered.
 - **Open the real report yourself** from the `reports/` folder or the download link. It never passes through Claude. Ask for the format by name: *"run the ITAM audit as a PDF"*.
-- **Device names are not hidden.** A device's own name (`name` on a record with a serial number, UDID or model, and `device_name`, `computer_name`, `hostname`) is left readable, even if it holds a person's name such as `Jane's MacBook`. The `username` and full-name fields on the same device are still coded. Device names are also left readable inside report text and other text: a device name the server has seen (from a device record, or the report's `devices.csv`) is kept as written wherever it appears, while a person's name outside it is still coded. A device named exactly like a known username is not kept. A name that appears in free text or a non-device record is still coded.
+- **Device names are not hidden.** Neither are app names, group names or any other text. Only the user fields and user columns above are coded, in what Claude sees and, with `MCP_HIDE_USERNAMES_FILES`, in the report files.
 - **Coded report files (opt-in).** With `MCP_HIDE_USERNAMES_FILES=1` the server rewrites each new report's files so the **username and full-name columns** (and email, login and name-part columns) hold codes. This covers CSV files, Markdown and HTML tables, and JSON keys, found by their column or key name. Device names, app names and all other text are left as they are, so a device named after a person still shows that name. PDF, Word, Excel and PowerPoint files, zip and tar.gz bundles and `manifest.sha256` are removed from the folder, because they cannot be coded or revealed, and `manifest.csv` is rewritten to list only what is left, with matching sizes and hashes (other files are left alone, and a `config-backup-*` folder is never touched, because it is restore data). If coding fails, the report is not listed at all. The reveal script turns codes back into names using `hidden-names.txt`, a private file in the reports folder that is never listed, downloaded or read through `read_report_file`. Reports made before you turned it on do not change. On Fly, the admin page's **Report files** switch (in the **Hide usernames from Claude** card) sets the secret. Limit: a name written in free text, outside those columns, is not found. What Claude sees through the tools is still filtered everywhere, including inside device names.
 - **A PDF that Claude writes itself** (for example *"make a PDF of this"*) contains codes, not names, because that is all Claude saw. Use the reveal script on the source text, or ask for the server's report tool instead.
 
 ## Computer names that contain a person's name
 
-Computers are often named after their owner ("Jane's MacBook"). What Claude sees is covered by the second pass: once the server has learned a person from a user field, that name is replaced with a code inside computer names too. The report files on disk keep the real computer names.
+Computers are often named after their owner ("Jane's MacBook"). They are left as they are, both in what Claude sees and in the report files on the server. To remove people's names from computer names, rename the computers to asset tags in ITAM itself.
 
-To make sure the server has learned a person before you read a computer list, call `itam_list_users` or `itam_user_connections` first. Limits: it only catches people the server has already learned since the last restart, and the real names remain in the files on disk. To remove people's names from computer names for good, rename the computers to asset tags in ITAM itself.
 
 ## Turn codes back into names
 
@@ -164,9 +163,8 @@ Run it yourself in a terminal, not through Claude. `-e MCP_HIDE_USERNAMES_KEY` w
 
 ## Limits
 
-- A name is only hidden outside user fields **after** it has appeared in one. "Jane's MacBook" is only caught once Jane's record has passed through since the last restart. The learned names live in memory only.
+- Only user fields and user columns are coded. A username written in free text, in a log line, or in a column with an unusual name (an SQL alias such as `AS "Admin Account"`) is **not** hidden.
 - Anything you type into the chat has already gone to the AI provider.
-- Free-text names that are never in a user field (a first name alone, a nickname) are not caught.
 - Results are filtered as text. A tool that returned a binary file would not be filtered, so do not rely on this for stored-document downloads.
 - Computer names that contain a person's name stay unchanged in the report files on disk.
 - It is a privacy filter on results, not a guarantee. Check the output of the tools you rely on (below).
