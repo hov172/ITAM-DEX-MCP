@@ -6,7 +6,7 @@
 //   MCP_HIDE_USERNAMES_KEY=<key> node scripts/reveal-usernames.mjs --in summary.md
 //   node scripts/reveal-usernames.mjs --in summary.md --key-file reports/fly-<app>-admin-token.txt
 //
-// Names come from the user-connections.csv files that the ITAM audit report writes under the reports folder, plus an optional --names file (one name per
+// Names come from hidden-names.txt (saved by the server when report files are coded) and the user-connections.csv files that the ITAM audit report writes under the reports folder, plus an optional --names file (one name per
 // line; lines starting with # are ignored) for people who are not in any report, and with --itam the ITAM/DEX user list (the same
 // list the server learns from; needs ITAMDEX_USERNAME + ITAMDEX_PASSWORD or ITAMDEX_TOKEN, and ITAMDEX_BASE_URL if not the default).
 // ponytail: names only; a code for a name that is in neither place stays a code (the count says how many).
