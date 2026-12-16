@@ -153,3 +153,18 @@ test("device names stay readable even when they hold a learned person's name", (
   assert.deepEqual([out.rows[1].device_name, out.rows[1].hostname], ["Bob Doe Lab", "bdoe-mac"]);
   assert.doesNotMatch(JSON.stringify([out.group, out.log]), /Bob Doe/, "a name outside a device record is still coded");
 });
+
+test("device names stay readable inside report text, and the person's own name elsewhere is still coded", () => {
+  const h = createUsernameHider(KEY);
+  h.redact({ username: "bdoe", full_name: "Bob Doe" });
+  h.redact({ data: [{ attributes: { name: "Bob Doe's iMac", serial_number: "C02X" } }, { attributes: { name: "bdoe", serial_number: "C02Y" } }] });
+  const md = "| device | owner |\n| --- | --- |\n| Bob Doe's iMac (C02X) | bdoe |\n\nBob Doe logged in to Bob Doe's iMac.";
+  const out = h.redact({ report: md }).report;
+  assert.match(out, /\| Bob Doe's iMac \(C02X\) \| user-[0-9a-f]{8} \|/, "device name kept, owner coded");
+  assert.match(out, /^.*\n\nuser-[0-9a-f]{8} logged in to Bob Doe's iMac\.$/s, "the person is coded, the device name is not");
+  const live = createUsernameHider(KEY);
+  live.redact({ username: "bdoe", full_name: "Bob Doe" });
+  live.redact({ data: [{ attributes: { name: "Lab Bob Doe Mac", serial_number: "C02Z" } }] });
+  assert.match(live.redact({ note: "Lab Bob Doe Mac was reset by Bob Doe" }).note, /^Lab Bob Doe Mac was reset by user-[0-9a-f]{8}$/);
+  assert.doesNotMatch(h.redact({ x: "bdoe" }).x, /bdoe/, "a device named like a username is still coded");
+});
