@@ -15,7 +15,7 @@
     "test": "npm run build && node --test test/*.mjs test/safety/*.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2"
+    "@modelcontextprotocol/sdk": "^1.32.3"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
